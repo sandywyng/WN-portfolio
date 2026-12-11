@@ -39,10 +39,12 @@ h1{font:400 clamp(40px,6vw,64px)/1.08 Georgia,'Times New Roman',serif;letter-spa
 .lede{color:var(--muted);font-size:18px;line-height:1.8;margin:0 0 14px}
 .items{position:relative;isolation:isolate;padding:56px 0 72px}
 .items::before{content:'';position:absolute;inset:0;z-index:-1;background:var(--band);box-shadow:0 0 0 100vmax var(--band);clip-path:inset(0 -100vmax)}
+.item+.item{margin-top:28px}
 .item{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);background:#fff;border:1px solid var(--line);border-radius:var(--curve);overflow:hidden}
 .item-visual{display:block;background:#070b1f}
 .item-visual img{display:block;width:100%;height:100%;min-height:100%;aspect-ratio:1/1;object-fit:cover;object-position:center;transition:opacity .2s}
 .item-visual:hover img{opacity:.85}
+.item-visual.is-light{background:#F5F4EF}.item-visual.is-light img{object-fit:contain}
 .item-body{padding:30px}
 .tags{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
 .tag{font-size:12px;letter-spacing:.8px;text-transform:uppercase;border:1px solid var(--line);border-radius:999px;padding:3px 10px;color:var(--muted)}
@@ -89,6 +91,20 @@ footer{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;paddin
 <div><dt>AI's part</dt><dd>Built with Claude: the code, the 3D scene, the research and the first drafts of the text.</dd></div>
 </dl>
 <a class="button" href="payments/" target="_blank" rel="noopener">Try the lesson <span aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span></a>
+</div>
+</article>
+<article class="item">
+<a class="item-visual is-light" href="seal-the-sale/" target="_blank" rel="noopener" aria-label="Play Seal the Sale (opens in a new tab)"><img src="seal-the-sale/card-square.jpg" width="630" height="630" alt="Seal the Sale: shoppers flow along a pipe while one leaks out at an empty discount-code box." loading="lazy"></a>
+<div class="item-body">
+<div class="tags"><span class="tag">Browser game</span><span class="tag">Checkout UX</span></div>
+<h2>Seal the Sale</h2>
+<p>A 2-minute game about why shoppers leave at checkout. Tap the leaks, pick the right fix, and avoid the tempting ones that backfire.</p>
+<dl class="notes">
+<div><dt>Why I made it</dt><dd>About 70% of online carts are abandoned. I wanted a quick, playful way to show why shoppers leave at checkout, and why the tempting fixes often make it worse.</dd></div>
+<div><dt>My part</dt><dd>Chose the topic and the game concept, set the audience, feel and art style, asked for the shorter shift and the guided practice, reviewed every fix for e-commerce accuracy, and chose the thumbnail.</dd></div>
+<div><dt>AI's part</dt><dd>Built with Claude: the code, the leak and fix texts, and the difficulty tuning with simulated players.</dd></div>
+</dl>
+<a class="button" href="seal-the-sale/" target="_blank" rel="noopener">Play the game <span aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span></a>
 </div>
 </article>
 <p class="more">More projects will follow.</p>

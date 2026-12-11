@@ -1,0 +1,797 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Seal the Sale</title>
+  <meta name="description" content="A 2-minute browser game about why shoppers leave at checkout. Tap the leaks, pick the right fix, and avoid the tempting ones that backfire.">
+  <meta name="author" content="Wing Yi Ng">
+  <link rel="canonical" href="https://sandywyng.github.io/WN-portfolio/ai-playground/seal-the-sale/">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <style>.fine a{color:inherit;text-decoration:underline;text-underline-offset:3px}</style>
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://sandywyng.github.io/WN-portfolio/ai-playground/seal-the-sale/">
+  <meta property="og:title" content="Seal the Sale">
+  <meta property="og:description" content="A 2-minute browser game about why shoppers leave at checkout. Tap the leaks, pick the right fix, and avoid the tempting ones that backfire.">
+  <meta property="og:image" content="https://sandywyng.github.io/WN-portfolio/ai-playground/seal-the-sale/share.jpg">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="627">
+  <meta property="og:image:alt" content="Seal the Sale: shoppers flow along a pipe while one leaks out at an empty discount-code box.">
+  <meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..100,600..900&family=IBM+Plex+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#F5F4EF,#161513);--ink:light-dark(#1A1917,#EDEAE2);--ink2:light-dark(#6E6A62,#A39E94);--red:light-dark(#EC3320,#FF5B45);--card:light-dark(#FFFFFF,#22201D);--dot:light-dark(rgba(26,25,23,.10),rgba(237,234,226,.08));--mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;--disp:"Archivo","Arial Narrow",Impact,sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0;margin:0;padding:0}
+html,body{height:100%}
+body{background:var(--bg);color:var(--ink);font:15px/1.4 var(--mono);overflow:hidden;-webkit-tap-highlight-color:transparent;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:3px solid var(--red);outline-offset:3px}
+@keyframes pop{50%{transform:scale(1.12)}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app">
+<style>
+#app{position:fixed;inset:0;display:flex;flex-direction:column;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+#hud{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:12px;padding:8px 16px 10px;border-bottom:2px solid var(--ink);background:var(--bg);position:relative;z-index:3}
+#brand{font:900 26px/1 var(--disp);font-stretch:75%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#clock{font:700 30px/1 var(--mono);font-variant-numeric:tabular-nums;text-align:center}
+#clock.hot{color:var(--red)}
+#clock.pr{font-size:22px;color:var(--ink2)}
+#right{display:flex;align-items:center;justify-content:flex-end;gap:14px}
+#kept{display:grid;gap:5px;justify-items:end}
+#keptN{font:700 18px/1 var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+#keptN small{font:400 13px var(--mono);color:var(--ink2)}
+#bar{position:relative;width:min(130px,26vw);height:9px;border:1.5px solid var(--ink);margin-bottom:20px}
+#fill{position:absolute;inset:0 auto 0 0;width:0;background:var(--ink);transition:width .3s}
+#avg{position:absolute;left:30%;top:-5px;bottom:-5px;width:2px;background:var(--red)}
+#avg::after{content:"avg";position:absolute;top:17px;left:50%;transform:translateX(-50%);font:600 13px/1 var(--mono);color:var(--red)}
+#mute{width:44px;height:44px;display:grid;place-items:center;border:1.5px solid var(--ink)}
+#mute svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
+#mute .x{display:none}#mute[aria-pressed=true] .x{display:inline}#mute[aria-pressed=true] .w{display:none}
+@media(max-width:560px){#hud{grid-template-columns:auto minmax(0,1fr);padding:8px 12px 10px}#brand{display:none}#clock{text-align:left;font-size:28px}}
+</style>
+<header id="hud">
+  <div id="brand">Seal the Sale</div>
+  <div id="clock" aria-label="Time left">1:30</div>
+  <div id="right">
+    <div id="kept"><div id="keptN">–<small> kept</small></div><div id="bar" aria-hidden="true"><i id="fill"></i><b id="avg"></b></div></div>
+    <button id="mute" aria-label="Mute sound" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/><path class="w" d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/><path class="x" d="M16 9l5 6M21 9l-5 6"/></svg></button>
+  </div>
+</header>
+
+<style>
+#stage{position:relative;flex:1;overflow:hidden;background-image:radial-gradient(var(--dot) 1.2px,transparent 1.7px);background-size:22px 22px}
+#cv{position:absolute;inset:0;width:100%;height:100%;display:block}
+#stage::after{content:"";position:absolute;inset:0;background:var(--bg);opacity:0;pointer-events:none;transition:opacity .2s;z-index:2}
+#stage.slowmo::after{opacity:.5}
+#stage.shake{animation:shake .3s}
+@keyframes shake{25%{transform:translateX(-5px)}50%{transform:translateX(4px)}75%{transform:translateX(-2px)}}
+.st{position:absolute;display:flex;align-items:center;gap:6px;padding:6px 9px;border:1.5px solid var(--ink);background:var(--bg);font:600 13px/1 var(--mono);white-space:nowrap;z-index:1}
+.st svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.st.paid{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.st.paid b{font-variant-numeric:tabular-nums}
+.st.pop{animation:pop .22s}
+.v .st{flex-direction:column;gap:4px;padding:7px 6px;text-align:center}
+.lk{position:absolute;z-index:1}
+.leak{display:flex;align-items:center;gap:8px;width:100%;height:var(--th,50px);padding:0 10px 0 8px;background:var(--card);border:2px solid var(--red);box-shadow:3px 3px 0 var(--red);text-align:left;font:600 13px/1.15 var(--mono);animation:throb 1.2s ease-in-out infinite}
+.leak .bang{flex:none;display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--red);color:#fff;font:900 16px/1 var(--disp)}
+.leak .nm{flex:1;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.leak .lost{flex:none;color:var(--red);font-weight:700;font-variant-numeric:tabular-nums}
+.lk.hot .leak{animation-duration:.6s}
+.lk.bf .leak{border-style:dashed}
+.lk.on{z-index:3}
+.lk.on .leak{background:var(--red);color:#fff;animation:none}.lk.on .bang{background:#fff;color:var(--red)}.lk.on .lost{color:#fff}
+.lk.demo{pointer-events:none}
+.lk.gone{pointer-events:none;animation:gone .35s forwards}
+.lk.closed .leak{animation:none;opacity:.6}
+@keyframes throb{50%{transform:translate(-1px,-1px);box-shadow:5px 5px 0 var(--red)}}
+@keyframes gone{to{opacity:0;transform:scale(.85)}}
+.bub{position:absolute;left:8px;bottom:calc(100% + 9px);width:max-content;max-width:min(250px,calc(100vw - 40px));padding:6px 9px;background:var(--ink);color:var(--bg);font:600 13px/1.25 var(--mono);pointer-events:none;animation:bub 2.3s forwards;z-index:2}
+.bub::after{content:"";position:absolute;left:12px;top:100%;border:6px solid transparent;border-top-color:var(--ink);border-left-color:var(--ink)}
+.bub.far{left:auto;right:-6px;background:var(--bg);color:var(--ink2);border:1.5px solid var(--ink2)}
+.bub.far::after{display:none}
+@keyframes bub{0%{opacity:0;transform:translateY(6px)}10%,78%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-6px)}}
+.stamp{position:absolute;z-index:4;font:900 28px/1 var(--disp);font-stretch:75%;color:var(--ink);border:3px solid currentColor;padding:4px 10px 3px;pointer-events:none;text-transform:uppercase;white-space:nowrap;animation:stamp 1s forwards}
+.stamp.red{color:var(--red)}
+@keyframes stamp{0%{opacity:0;transform:rotate(-8deg) scale(1.9)}14%{opacity:1;transform:rotate(-8deg) scale(1)}70%{opacity:1;transform:rotate(-8deg) scale(1)}100%{opacity:0;transform:rotate(-8deg) scale(1)}}
+#banner{position:absolute;left:50%;top:50%;z-index:4;text-align:center;pointer-events:none;opacity:0;transform:translate(-50%,-50%) rotate(-4deg)}
+#banner.go{animation:ban 2.4s forwards}
+#banner b{display:block;font:900 clamp(48px,10vw,104px)/.9 var(--disp);font-stretch:75%;color:var(--red);-webkit-text-stroke:2px var(--bg);paint-order:stroke}
+#banner span{display:inline-block;margin-top:8px;padding:5px 10px;background:var(--ink);color:var(--bg);font:700 15px var(--mono)}
+@keyframes ban{0%{opacity:0;transform:translate(-50%,-50%) rotate(-4deg) scale(1.6)}12%,75%{opacity:1;transform:translate(-50%,-50%) rotate(-4deg) scale(1)}100%{opacity:0;transform:translate(-50%,-50%) rotate(-4deg) scale(1)}}
+#tape{position:absolute;left:16px;bottom:16px;width:min(330px,30%);display:none;flex-direction:column;gap:3px;padding:10px 12px 12px;background:var(--card);border:1.5px solid var(--ink);font:13px/1.35 var(--mono);z-index:1;pointer-events:none}
+#stage.tp #tape{display:flex}
+#tape b{font-weight:700;color:var(--ink2);margin-bottom:2px}
+#tape p{animation:tin .3s both}#tape p:not(:last-child){opacity:.62}
+#tape .x{color:var(--red)}
+@keyframes tin{from{opacity:0;transform:translateY(5px)}}
+#coach{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);width:min(580px,calc(100% - 28px));z-index:4;background:var(--card);border:2px solid var(--ink);box-shadow:5px 5px 0 var(--red);padding:14px 16px 12px;animation:up .2s ease-out}
+#coach[hidden]{display:none}
+#cL{font:600 13px var(--mono);color:var(--ink2)}
+#cQ{font:900 clamp(22px,4vw,27px)/1.08 var(--disp);font-stretch:80%;margin:3px 0 6px}
+#cT{font:15px/1.45 var(--mono)}
+#cT b{color:var(--red)}
+.cb{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;margin-top:10px}
+#cNext{min-height:46px;padding:0 18px;font-size:15px}
+#cNext[hidden]{display:none}
+#cSkip[hidden]{display:none}
+#cSkip{min-height:44px;padding:0 4px;font:600 13px var(--mono);color:var(--ink2);text-decoration:underline;text-underline-offset:3px}
+#hint{position:absolute;z-index:4;pointer-events:none;display:none}
+#hint.on{display:block}
+#hint i{position:absolute;inset:-9px;border:3px solid var(--ink);border-radius:10px;animation:ring 1s ease-out infinite}
+#hint span{position:absolute;left:0;top:calc(100% + 14px);background:var(--ink);color:var(--bg);padding:7px 11px;font:700 14px var(--mono);white-space:nowrap}
+#hint span::before{content:"";position:absolute;left:14px;bottom:100%;border:7px solid transparent;border-bottom-color:var(--ink)}
+@keyframes ring{0%{transform:scale(.97);opacity:1}100%{transform:scale(1.14);opacity:0}}
+</style>
+<main id="stage" aria-label="Checkout pipe">
+  <canvas id="cv"></canvas>
+  <div id="labels"></div>
+  <div id="leaks"></div>
+  <div id="fx"></div>
+  <div id="tape" aria-hidden="true"><b>Shift log</b></div>
+  <div id="hint"><i></i><span>Tap the leak</span></div>
+  <div id="coach" role="status" hidden><div id="cL"></div><div id="cQ"></div><p id="cT"></p><div class="cb"><button id="cNext" class="btn">Next ▸</button><button id="cSkip">Skip practice</button></div></div>
+  <div id="banner"><b>Black Friday</b><span>Traffic surges</span></div>
+</main>
+
+<style>
+#panel{position:absolute;left:50%;bottom:max(12px,env(safe-area-inset-bottom));transform:translateX(-50%);width:min(560px,calc(100% - 24px));max-height:calc(100% - 90px);overflow:auto;background:var(--card);border:2px solid var(--ink);box-shadow:6px 6px 0 var(--ink);padding:16px 16px 14px;z-index:5;animation:up .18s ease-out}
+#panel.top{top:76px;bottom:auto}
+#panel[hidden]{display:none}
+@keyframes up{from{opacity:0;transform:translate(-50%,14px)}}
+#pWhere{font:600 13px var(--mono);color:var(--ink2);padding-right:44px}
+#pName{font:900 clamp(26px,5vw,32px)/1.05 var(--disp);font-stretch:80%;margin:4px 0 6px;padding-right:40px}
+#pQuote{font:600 15px/1.35 var(--mono);color:var(--red)}
+#pAsk{font:13px var(--mono);color:var(--ink2);margin:12px 0 2px}
+#pX{position:absolute;right:8px;top:8px;width:44px;height:44px;font:400 28px/1 var(--mono)}
+.opt{position:relative;display:flex;align-items:center;gap:10px;width:100%;min-height:52px;margin-top:8px;padding:9px 12px;border:1.5px solid var(--ink);background:var(--card);text-align:left;font:600 15px/1.3 var(--mono)}
+.opt kbd{flex:none;display:grid;place-items:center;width:24px;height:24px;border:1.5px solid currentColor;font:700 13px var(--mono)}
+.opt em{display:none;margin-left:auto;flex:none;font:700 13px var(--mono);font-style:normal;color:var(--red);text-transform:uppercase}
+@media(hover:hover){.opt:hover:not(:disabled){background:var(--ink);color:var(--card)}}
+.opt:active:not(:disabled){background:var(--ink);color:var(--card)}
+.opt:disabled{cursor:default;opacity:.5}
+.opt:disabled span{text-decoration:line-through}
+.opt:disabled em{display:block}
+#pFb{min-height:20px;margin-top:10px;font:700 14px var(--mono)}
+#pFb.bad{color:var(--red)}
+#pStamp{position:absolute;left:50%;top:50%;font:900 64px/1 var(--disp);font-stretch:75%;color:var(--ink);border:5px solid currentColor;padding:4px 16px 2px;transform:translate(-50%,-50%) rotate(-8deg);pointer-events:none;opacity:0}
+#pStamp.go{animation:pst .5s forwards}
+@keyframes pst{0%{opacity:0;transform:translate(-50%,-50%) rotate(-8deg) scale(1.8)}35%,100%{opacity:1;transform:translate(-50%,-50%) rotate(-8deg) scale(1)}}
+@media(hover:none){.opt kbd{display:none}}
+</style>
+<section id="panel" role="dialog" aria-modal="false" aria-labelledby="pName" hidden>
+  <div id="pWhere"></div>
+  <h2 id="pName"></h2>
+  <p id="pQuote"></p>
+  <p id="pAsk">Pick a fix. Time slows while you choose.</p>
+  <div id="pOpts"></div>
+  <div id="pFb" aria-live="polite"></div>
+  <button id="pX" aria-label="Close">×</button>
+  <div id="pStamp">Sealed</div>
+</section>
+
+<style>
+.ov{position:absolute;inset:0;z-index:6;display:grid;padding:16px;overflow:auto}
+.ov[hidden]{display:none}
+#start{place-items:end center;background:linear-gradient(transparent 20%,color-mix(in srgb,var(--bg) 82%,transparent) 55%)}
+.card{width:min(540px,100%);background:var(--card);border:2px solid var(--ink);box-shadow:8px 8px 0 var(--ink);padding:clamp(20px,4vw,32px);margin-bottom:max(4px,env(safe-area-inset-bottom))}
+#start h1{font:900 clamp(54px,12vw,92px)/.88 var(--disp);font-stretch:75%;letter-spacing:-.01em}
+.lede{font:16px/1.5 var(--mono);margin:14px 0 16px;max-width:44ch}
+.legend{display:flex;flex-wrap:wrap;gap:10px 20px;margin-bottom:22px;font:13px/1 var(--mono);color:var(--ink2)}
+.legend span{display:flex;align-items:center;gap:7px}
+.legend .d{width:12px;height:12px;border-radius:50%;background:var(--ink)}
+.legend .b{display:grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--red);color:#fff;font:900 14px/1 var(--disp)}
+.legend .p{padding:3px 6px;background:var(--ink);color:var(--bg);font-weight:700}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:56px;padding:0 28px;background:var(--ink);color:var(--bg);font:700 17px var(--mono);border:2px solid var(--ink);box-shadow:4px 4px 0 var(--red);transition:transform .1s,box-shadow .1s}
+.btn:hover{transform:translate(-1px,-1px);box-shadow:6px 6px 0 var(--red)}
+.btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--red)}
+.fine{margin-top:16px;font:13px var(--mono);color:var(--ink2)}
+@media(min-width:600px) and (min-aspect-ratio:19/20){#start{place-items:end start;padding:24px;background:linear-gradient(90deg,color-mix(in srgb,var(--bg) 80%,transparent) 30%,transparent 60%)}}
+#pause{place-items:center;background:color-mix(in srgb,var(--bg) 80%,transparent)}
+#pause .card{width:min(360px,100%);text-align:center}
+#pause h2{font:900 44px/1 var(--disp);font-stretch:75%;margin-bottom:16px}
+</style>
+<section id="start" class="ov">
+  <div class="card">
+    <h1>Seal the<br>Sale</h1>
+    <p class="lede">Shoppers are leaking out of your checkout. Tap a leak, pick the right fix, and keep them flowing to Paid. A short practice comes first.</p>
+    <div class="legend"><span><i class="d"></i>shopper</span><span><i class="b">!</i>leak, tap it</span><span><i class="p">Paid</i>the goal</span><span>about 2 minutes</span></div>
+    <button id="go" class="btn">Open the shop <span aria-hidden="true">▸</span></button>
+    <p class="fine">Sound on · mouse or touch · a game by <a href="../../">Wing Yi Ng</a>, built with Claude · <a href="../">AI playground</a></p>
+  </div>
+</section>
+<section id="pause" class="ov" hidden>
+  <div class="card"><h2>Paused</h2><button id="resume" class="btn">Resume</button></div>
+</section>
+
+<style>
+#end{place-items:start center;padding:18px 16px 0;background:color-mix(in srgb,var(--bg) 90%,transparent);user-select:text;-webkit-user-select:text}
+.rwrap{width:min(400px,100%);filter:drop-shadow(0 12px 18px rgba(0,0,0,.2));animation:feed .8s cubic-bezier(.2,.8,.2,1) both}
+@keyframes feed{from{transform:translateY(-60px);opacity:0}}
+.rc{--z:14px;--r:#E5321F;background:#FDFCF8;color:#1A1917;padding:30px 22px 36px;font:14px/1.5 var(--mono);
+  mask:conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) bottom/var(--z) 51% repeat-x,conic-gradient(from 135deg at top,#0000,#000 1deg 89deg,#0000 90deg) top/var(--z) 51% repeat-x;
+  -webkit-mask:conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) bottom/var(--z) 51% repeat-x,conic-gradient(from 135deg at top,#0000,#000 1deg 89deg,#0000 90deg) top/var(--z) 51% repeat-x}
+.rc>*{animation:ln .25s both;animation-delay:calc(var(--i,0)*45ms + .25s)}
+@keyframes ln{from{opacity:0;transform:translateY(-4px)}}
+.rc h2{font:900 44px/.95 var(--disp);font-stretch:75%;text-align:center;text-transform:uppercase}
+.rc .c{text-align:center}
+.rc .row{display:flex;justify-content:space-between;gap:12px}
+.rc .row b{font-variant-numeric:tabular-nums;white-space:nowrap}
+.rc .sub{padding-left:14px;color:#5B5750}
+.rc hr{border:0;border-top:1.5px dashed #1A1917;margin:10px 0}
+.rc hr.dbl{border-top:4px double #1A1917}
+.rc .big{font:700 24px/1.2 var(--mono)}
+.rc .big b{font-size:30px}
+.rc .red{color:var(--r)}
+.gr{display:flex;align-items:center;gap:16px;margin:16px 0 8px}
+.gr .g{flex:none;width:82px;height:82px;display:grid;place-items:center;border:4px solid var(--r);border-radius:8px;color:var(--r);font:900 60px/1 var(--disp);transform:rotate(-9deg);animation:thunk .4s both;animation-delay:var(--d)}
+.gr .t{font:900 26px/1 var(--disp);font-stretch:80%;text-transform:uppercase}
+@keyframes thunk{0%{opacity:0;transform:rotate(-9deg) scale(2.2)}60%{opacity:1;transform:rotate(-9deg) scale(.94)}100%{opacity:1;transform:rotate(-9deg) scale(1)}}
+.rc .lst{font-size:13px;line-height:1.4;margin-top:4px}
+.rc .lst div{display:grid;grid-template-columns:18px minmax(0,1fr);margin-top:5px}
+.rc .lst i{font-style:normal;font-weight:700}
+.rc .lst small{display:block;color:#5B5750;font-size:13px}
+.rc .note{font-size:13px;line-height:1.4;color:#5B5750}
+.rc svg{display:block;width:100%;height:46px;margin:14px 0 6px}
+.again{position:sticky;bottom:0;width:100%;display:flex;justify-content:center;gap:12px;padding:18px 0 calc(16px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--bg) 40%);margin-top:6px}
+</style>
+<section id="end" class="ov" hidden>
+  <div class="rwrap"><div class="rc" id="rc"></div></div>
+  <div class="again"><button id="again" class="btn">Play again <span aria-hidden="true">▸</span></button></div>
+</section>
+</div>
+
+<span id="cInk" style="color:var(--ink);display:none"></span><span id="cInk2" style="color:var(--ink2);display:none"></span><span id="cRed" style="color:var(--red);display:none"></span><span id="cCard" style="color:var(--card);display:none"></span>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const stage = $('stage'), cv = $('cv'), ctx = cv.getContext('2d'), labelsEl = $('labels'), leaksEl = $('leaks'), fx = $('fx'), panel = $('panel');
+const Q = new URLSearchParams(location.search);
+const TEST = Q.has('test');
+const SPEED = TEST ? Math.max(1, Math.min(40, parseInt(Q.get('speed')) || 1)) : 1;
+
+let seed = (Date.now() ^ 0x5bd1e995) >>> 0;
+const rnd = () => { seed = (seed + 0x6D2B79F5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+const rr = (a, b) => a + (b - a) * rnd();
+const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+
+const CFG = { round: 90, bfLeft: 20, rate0: 1.6, rate1: 2.4, rate2: 2.9, rateBF: 4.8, travel: 7, browse: 0.16,
+  leak0: 0.40, grow: 0.055, leakMax: 0.82, back0: 0.36, slow: 0.3, maxOpen: 5, gap0: 13, gap1: 9.5, gapBF: 6.5, double: 0.15, pool: 8,
+  grades: [[75, 'S', 'Frictionless'], [60, 'A', 'Conversion whisperer'], [45, 'B', 'Checkout plumber'], [31, 'C', 'Better than most'], [30, 'D', 'On par'], [0, 'F', 'Leaky bucket']], avg: 30 };
+
+const ST = [
+  { id: 'cart', name: 'Cart', f: 0.17 },
+  { id: 'delivery', name: 'Delivery', f: 0.39 },
+  { id: 'details', name: 'Details', f: 0.61 },
+  { id: 'payment', name: 'Payment', f: 0.83 }
+];
+const STI = { cart: 0, delivery: 1, details: 2, payment: 3 };
+
+const LEAKS = [
+  { id: 'shipping', st: 'delivery', name: 'Surprise shipping fee', quote: '+€6.90 shipping? Bye.', right: 'Show shipping costs on the product page', dud: 'Make the Continue button bigger', lesson: 'show costs early',
+    bait: { t: 'Pop-up offering 10% off for their email address', bf: 'Pop-up blocks the checkout', q: 'Ugh, a pop-up.', undo: 'Remove the pop-up' } },
+  { id: 'total', st: 'cart', name: 'No total in the cart', quote: 'So what will I actually pay?', right: 'Show the full total, tax and delivery included', dud: 'Print the subtotal in bold at the top', lesson: 'show the full total up front',
+    bait: { t: 'Add a countdown timer: “price held for 5:00”', bf: 'Fake countdown stresses people', q: 'Don’t rush me.', undo: 'Drop the countdown' } },
+  { id: 'returns', st: 'cart', name: 'Returns policy unclear', quote: 'Can I even send it back?', right: 'One line by the total: “30-day returns, here’s how”', dud: 'Add a returns FAQ link to the footer of every page', lesson: 'say returns in one line',
+    bait: { t: 'Link to the full 9-page terms and conditions PDF', bf: 'Shoppers lost in a 9-page PDF', q: 'Page 6 of 9…', undo: 'Swap the PDF for one clear line' } },
+  { id: 'coupon', st: 'cart', name: 'Empty discount-code box', quote: 'A code box? Brb, googling codes…', right: 'Hide it behind a small “Have a code?” link', dud: 'Rename the field from “Discount code” to “Voucher”', lesson: 'hide the empty code box',
+    bait: { t: 'Make the code box bigger, brighter and easier to find', bf: 'Giant code box sends people hunting', q: 'There must be a code somewhere…', undo: 'Shrink the code box back' } },
+  { id: 'date', st: 'delivery', name: 'No delivery date', quote: 'But when will it arrive?', right: 'Show “Arrives Tue–Thu” before checkout', dud: 'Show the courier’s logo next to the shipping price', lesson: 'show a delivery date',
+    bait: { t: 'Pop-up at checkout: “Upgrade to express delivery!”', bf: 'Upsell pop-up in the way', q: 'No, I don’t want express.', undo: 'Remove the upsell pop-up' } },
+  { id: 'speed', st: 'delivery', name: 'Only one slow delivery option', quote: '5–7 days? I need it Friday.', right: 'Offer a faster option and pickup points', dud: 'Show the warehouse address under the delivery options', lesson: 'give a faster way or a pickup option',
+    bait: { t: 'Pre-select paid express delivery by default', bf: 'Pre-picked express feels sneaky', q: 'Wait, why is it €9.90?', undo: 'Pre-select the cheapest option' } },
+  { id: 'account', st: 'details', name: 'Account required', quote: 'An account? For one order?', right: 'Offer guest checkout', dud: 'Change the button colour to green', lesson: 'allow guest checkout',
+    bait: { t: 'Pre-tick “Create an account” and ask for a password', bf: 'Pre-ticked account wants a password', q: 'I said guest! Why a password?', undo: 'Untick it, offer an account after the order' } },
+  { id: 'form', st: 'details', name: 'Endless form', quote: '23 fields? I’m out.', right: 'Cut to the fields you need, turn on autofill', dud: 'Add example text inside every single field', lesson: 'fewer fields, plus autofill',
+    bait: { t: 'Split the same fields across 5 pages', bf: 'Form now spans 5 pages', q: 'Step 4 of 5?!', undo: 'Put it back on one page' } },
+  { id: 'postcode', st: 'details', name: 'Postcode required', quote: 'Hong Kong has no postcode!', right: 'Make postcode optional where none exists', dud: 'Show a little map next to the address form', lesson: 'postcode optional where none exists',
+    bait: { t: 'Validate addresses even more strictly', bf: 'Address check rejects real addresses', q: 'My address is real!', undo: 'Loosen the address check' } },
+  { id: 'wipe', st: 'details', name: 'Error wipes the form', quote: 'It deleted everything I typed?!', right: 'Keep their input and point to the field to fix', dud: 'Make the error message sound friendlier', lesson: 'keep their input and show what to fix',
+    bait: { t: 'Add a CAPTCHA before Continue to stop bots', bf: 'CAPTCHA blocks real people', q: 'Click all the buses… again.', undo: 'Remove the CAPTCHA' } },
+  { id: 'declined', st: 'payment', name: 'Card declined, dead end', quote: 'Declined? Fine, I’m gone.', right: 'Say what went wrong and offer another way to pay', dud: 'Show the gateway’s error code “2000”', lesson: 'after a decline, offer a way out',
+    bait: { t: 'Retry the card automatically 3 times in a row', bf: 'Auto-retries trigger fraud flags', q: 'Three pending charges on my card?!', undo: 'Retry once, then offer another way to pay' } },
+  { id: 'methods', st: 'payment', name: 'Their way to pay is missing', quote: 'No PayPal? No thanks.', right: 'Add the wallets and methods locals use', dud: 'Sort the card logos in alphabetical order', lesson: 'add the local ways to pay',
+    bait: { t: 'Banner: “Cards are the safest way!”', bf: 'Lecture banner annoys shoppers', q: 'Don’t tell me how to pay.', undo: 'Take the banner down' } },
+  { id: 'trust', st: 'payment', name: 'Payment page looks sketchy', quote: 'Is this site even safe?', right: 'Box the card fields so they look secure', dud: 'Add a stock photo of a smiling team', lesson: 'make the card fields look safe',
+    bait: { t: 'Add 9 more trust badges around the Pay button', bf: 'Badge wall looks like a scam', q: 'So many badges… suspicious.', undo: 'Keep one or two badges' } },
+  { id: 'currency', st: 'payment', name: 'Prices only in euros', quote: 'What’s that in Hong Kong dollars?', right: 'Show and charge prices in the shopper’s currency', dud: 'Add a country flag icon next to the price', lesson: 'show and charge in their currency',
+    bait: { t: 'Add a currency converter link by the price', bf: 'Shoppers leave to convert prices', q: 'Opening a calculator…', undo: 'Remove the converter and show local prices' } },
+  { id: 'slow', st: '*', name: 'Page is crawling', quote: 'Still loading…', right: 'Compress images, cut slow scripts', dud: 'Add a loading spinner', lesson: 'make the pages fast',
+    bait: { t: 'Add a live-chat widget to answer questions', bf: 'Chat widget slows it even more', q: 'Even slower now.', undo: 'Remove the chat widget' } }
+];
+const DEF = Object.fromEntries(LEAKS.map(d => [d.id, d]));
+
+const ICON = {
+  cart: '<path d="M3 4h3l2.2 10.2a1 1 0 0 0 1 .8h8.6a1 1 0 0 0 1-.8L21 8H7"/><circle cx="10" cy="19.5" r="1.5"/><circle cx="17" cy="19.5" r="1.5"/>',
+  delivery: '<path d="M2 6h11v10H2zM13 10h4l4 3.5V16h-8z"/><circle cx="6" cy="18" r="1.8"/><circle cx="17" cy="18" r="1.8"/>',
+  details: '<rect x="4.5" y="3" width="15" height="18" rx="1"/><path d="M8 8h8M8 12h8M8 16h5"/>',
+  payment: '<rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20M6 15h4"/>',
+  paid: '<path d="M6 2.5h12v19l-2-1.4-2 1.4-2-1.4-2 1.4-2-1.4-2 1.4z"/><path d="M9 11.5l2 2 4-4"/>'
+};
+const svg = k => `<svg viewBox="0 0 24 24" aria-hidden="true">${ICON[k]}</svg>`;
+
+/* ---------- sound ---------- */
+const Sound = (() => {
+  let ac = null, master = null, on = true; const last = {};
+  const init = () => { try { if (!ac) { ac = new (window.AudioContext || window.webkitAudioContext)(); master = ac.createGain(); master.gain.value = .7; master.connect(ac.destination); } if (ac.state === 'suspended') ac.resume(); } catch (e) { ac = null; } };
+  const ok = (k, ms) => { const n = performance.now(); if (last[k] && n - last[k] < ms) return false; last[k] = n; return true; };
+  const tone = (f, d, o = {}) => { if (!ac || !on) return; const t = ac.currentTime + (o.at || 0), g = o.g || .1; const os = ac.createOscillator(), gn = ac.createGain(); os.type = o.type || 'sine'; os.frequency.setValueAtTime(f, t); if (o.to) os.frequency.exponentialRampToValueAtTime(o.to, t + d); gn.gain.setValueAtTime(.0001, t); gn.gain.exponentialRampToValueAtTime(g, t + .006); gn.gain.exponentialRampToValueAtTime(.0001, t + d); os.connect(gn); gn.connect(master); os.start(t); os.stop(t + d + .03); };
+  const noise = (d, o = {}) => { if (!ac || !on) return; const t = ac.currentTime + (o.at || 0); const n = Math.max(1, Math.floor(ac.sampleRate * d)); const b = ac.createBuffer(1, n, ac.sampleRate); const ch = b.getChannelData(0); for (let i = 0; i < n; i++) ch[i] = (Math.random() * 2 - 1) * (1 - i / n); const s = ac.createBufferSource(); s.buffer = b; const fl = ac.createBiquadFilter(); fl.type = 'bandpass'; fl.frequency.value = o.f || 2000; fl.Q.value = o.q || 1; const gn = ac.createGain(); gn.gain.value = o.g || .08; s.connect(fl); fl.connect(gn); gn.connect(master); s.start(t); };
+  return {
+    init, set on(v) { on = v; }, get on() { return on; },
+    drip() { if (ok('drip', 150)) tone(1000 + Math.random() * 400, .14, { g: .045, to: 300 }); },
+    tik() { if (ok('tik', 120)) tone(2300 + Math.random() * 300, .03, { type: 'triangle', g: .022 }); },
+    rip() { noise(.2, { g: .14, f: 900, q: .8 }); tone(230, .26, { type: 'triangle', g: .06, to: 150 }); },
+    click() { tone(700, .05, { type: 'triangle', g: .05 }); },
+    seal() { tone(520, .09, { g: .13, to: 800 }); tone(1046, .2, { g: .08, at: .07 }); noise(.04, { g: .07, f: 3200 }); },
+    dud() { tone(150, .16, { type: 'triangle', g: .14, to: 105 }); },
+    backfire() { tone(200, .34, { type: 'sawtooth', g: .05, to: 95 }); noise(.22, { g: .09, f: 420 }); },
+    tick() { tone(1500, .035, { type: 'square', g: .025 }); },
+    bf() { [0, .15, .3, .45].forEach((a, i) => tone(i % 2 ? 660 : 880, .13, { type: 'square', g: .03, at: a })); },
+    start() { tone(880, .25, { g: .07 }); tone(1320, .45, { g: .06, at: .09 }); },
+    closed() { tone(392, .5, { type: 'triangle', g: .08 }); tone(262, .7, { type: 'triangle', g: .07, at: .18 }); },
+    print() { for (let i = 0; i < 16; i++) noise(.035, { g: .05, f: 2600, q: 2, at: i * .055 }); },
+    bell() { tone(1318, 1.3, { g: .08 }); tone(1975, 1, { g: .05, at: .01 }); }
+  };
+})();
+
+/* ---------- state ---------- */
+const SESSION = { rounds: 0, best: 0, found: new Set(), hinted: false, guided: false };
+const S = { mode: 'title', t: 0, rt: 0, ts: 1, paused: false, sh: [], leaks: [], acc: 0, paid: 0, left: 0, browse: 0, nextLeak: 2, deck: [], bf: false, first: false, panel: null, lastSec: 99, stats: {}, seen: new Map(), lostBy: {}, res: null };
+let UID = 0;
+const G = { k: 1, W: 0, H: 0, dpr: 1, horiz: true, x0: 0, y0: 0, len: 1, nx: 0, ny: 1, tx: 1, ty: 0, half: 13, tagW: 190, tagH: 50 };
+const COL = { ink: '#1A1917', ink2: '#6E6A62', red: '#EC3320', card: '#FFFFFF' };
+const readCols = () => { COL.ink = getComputedStyle($('cInk')).color; COL.ink2 = getComputedStyle($('cInk2')).color; COL.red = getComputedStyle($('cRed')).color; COL.card = getComputedStyle($('cCard')).color; };
+const at = (s, o) => ({ x: G.x0 + G.tx * s + G.nx * o, y: G.y0 + G.ty * s + G.ny * o });
+
+/* ---------- layout ---------- */
+labelsEl.innerHTML = ST.map((s, i) => `<div class="st" data-i="${i}">${svg(s.id)}<span>${s.name}</span></div>`).join('') + `<div class="st paid" id="paidLab">${svg('paid')}<span>Paid <b id="paidN">0</b></span></div>`;
+const paidLab = $('paidLab'), paidN = $('paidN');
+
+function layout() {
+  const r = stage.getBoundingClientRect();
+  G.W = r.width; G.H = r.height; G.dpr = Math.min(2, window.devicePixelRatio || 1);
+  cv.width = Math.round(G.W * G.dpr); cv.height = Math.round(G.H * G.dpr); ctx.setTransform(G.dpr, 0, 0, G.dpr, 0, 0);
+  G.horiz = G.W >= 600 && G.W >= G.H * 0.95;
+  G.k = G.horiz ? clamp(Math.min(G.W / 1050, G.H / 640), 1, 1.45) : 1; G.half = 13 * G.k;
+  stage.classList.toggle('v', !G.horiz); stage.classList.toggle('tp', G.horiz && G.W >= 900 && G.H >= 520 && (S.mode === 'play' || S.mode === 'over'));
+  if (G.horiz) {
+    G.x0 = 0; G.y0 = clamp(G.H * 0.34, 96, 270); G.len = G.W - Math.max(56, G.W * 0.07);
+    G.nx = 0; G.ny = 1; G.tx = 1; G.ty = 0;
+    G.tagW = Math.min(230, G.len * 0.22 - 12); G.tagH = 50;
+  } else {
+    G.x0 = clamp(G.W * 0.27, 96, 150); G.y0 = 0; G.len = G.H - Math.max(58, G.H * 0.09);
+    G.nx = 1; G.ny = 0; G.tx = 0; G.ty = 1;
+    G.tagW = Math.min(320, G.W - G.x0 - G.half - 14 - 12); G.tagH = G.H < 560 ? 44 : 50;
+  }
+  stage.style.setProperty('--th', G.tagH + 'px');
+  for (const el of labelsEl.querySelectorAll('.st')) {
+    const i = el.dataset.i, f = i === undefined ? 1 : ST[i].f, p = at(f * G.len, 0), w = el.offsetWidth, h = el.offsetHeight;
+    if (G.horiz) { el.style.left = clamp(p.x - w / 2, 6, G.W - w - 6) + 'px'; el.style.top = (p.y - G.half - 12 - h) + 'px'; }
+    else { el.style.left = Math.max(4, p.x - G.half - 10 - w) + 'px'; el.style.top = clamp(p.y - h / 2, 4, G.H - h - 4) + 'px'; }
+  }
+  for (const L of S.leaks) placeTag(L);
+  readCols();
+}
+function tagXY(L) {
+  const p = at(ST[L.st].f * G.len, 0), w = G.tagW, h = G.tagH;
+  if (G.horiz) return { x: clamp(p.x - w / 2, 8, G.W - w - 8), y: p.y + G.half + 16 + L.slot * (h + 10) };
+  return { x: p.x + G.half + 14, y: p.y - h / 2 + L.slot * (h + 8) };
+}
+function placeTag(L) {
+  const q = tagXY(L); L.el.style.left = q.x + 'px'; L.el.style.top = q.y + 'px'; L.el.style.width = G.tagW + 'px';
+  if (hintFor === L) placeHint();
+}
+
+/* ---------- leaks ---------- */
+const leaksAt = i => S.leaks.filter(L => L.st === i);
+function stationFor(def) {
+  if (def.st !== '*') return leaksAt(STI[def.st]).length < 2 ? STI[def.st] : -1;
+  const free = [0, 1, 2, 3].filter(i => leaksAt(i).length < 2);
+  return free.length ? free[Math.floor(rnd() * free.length)] : -1;
+}
+const isOpen = id => S.leaks.some(L => L.def.id === id);
+function drawDef() {
+  for (let k = 0; k < 2; k++) {
+    if (!S.deck.length || k === 1) S.deck = shuffle((k === 1 ? [...S.pool, 'shipping', 'slow'] : [...S.pool]).filter(id => !isOpen(id)));
+    for (let i = 0; i < S.deck.length; i++) {
+      const d = DEF[S.deck[i]];
+      if (isOpen(d.id) || stationFor(d) < 0) continue;
+      S.deck.splice(i, 1); return d;
+    }
+  }
+  return null;
+}
+const bfDef = d => ({ id: 'bf-' + d.id, st: d.st, name: d.bait.bf, quote: d.bait.q, right: d.bait.undo, dud: LEAKS.indexOf(d) % 2 ? 'Keep it and check the numbers again next week' : 'Wait a week and see' });
+
+function addLeak(def, st, parent, demo) {
+  const used = leaksAt(st).map(L => L.slot), slot = used.includes(0) ? 1 : 0, bf = !!parent;
+  const opts = (bf ? [{ k: 'right', t: def.right }, { k: 'dud', t: def.dud }] : [{ k: 'right', t: def.right }, { k: 'bait', t: def.bait.t }, { k: 'dud', t: def.dud }]).map(o => ({ ...o, used: false }));
+  const L = { uid: ++UID, def, st, slot, bf, demo: !!demo, age: 0, base: bf ? CFG.back0 : CFG.leak0, max: CFG.leakMax, sev: 0, lost: 0, r0: S.rt, lastBub: -9, opts: shuffle(opts) };
+  L.sev = demo ? 0.3 : L.base;
+  const el = document.createElement('div');
+  el.className = 'lk' + (bf ? ' bf' : '') + (demo ? ' demo' : '');
+  el.innerHTML = `<button class="leak" data-uid="${L.uid}" aria-label="Leak at ${ST[st].name}: ${def.name}. Open fixes."><span class="bang">!</span><span class="nm">${def.name}</span><span class="lost">−0</span></button>`;
+  L.el = el; L.lostEl = el.querySelector('.lost');
+  leaksEl.appendChild(el); S.leaks.push(L); placeTag(L);
+  if (demo) return L;
+  Sound.rip(); S.stats.opened++; tape('! ' + ST[st].name + ': ' + def.name, true);
+  if (!bf) { const e = S.seen.get(def.id); if (e) e.sealed = false; else S.seen.set(def.id, { def, sealed: false }); SESSION.found.add(def.id); }
+  if (!SESSION.hinted && !bf && !hintFor) showHint(L);
+  return L;
+}
+function spawnLeak(forced) {
+  if (!forced && S.leaks.length >= CFG.maxOpen) { S.nextLeak = S.t + 1; return; }
+  const def = forced || (!S.first && !SESSION.found.has('shipping') ? DEF.shipping : drawDef());
+  const st = def ? stationFor(def) : -1;
+  if (st < 0) { S.nextLeak = S.t + 1; return; }
+  addLeak(def, st, null);
+  S.first = true;
+  if (forced) return;
+  S.nextLeak = S.t + (S.bf ? CFG.gapBF : CFG.gap0 + (CFG.gap1 - CFG.gap0) * Math.min(1, S.t / 70));
+  if (S.t > 22 && !S.bf && rnd() < CFG.double) S.nextLeak = S.t + 2;
+}
+function removeTag(L, sealed) {
+  const el = L.el; el.classList.add('gone');
+  if (sealed) stampAt(el.offsetLeft + G.tagW / 2 - 50, el.offsetTop + 6, 'Sealed', false);
+  setTimeout(() => el.remove(), 400);
+  if (hintFor === L) hideHint();
+}
+function stampAt(x, y, text, red) {
+  const s = document.createElement('div'); s.className = 'stamp' + (red ? ' red' : ''); s.textContent = text;
+  s.style.left = clamp(x, 6, G.W - 140) + 'px'; s.style.top = clamp(y, 6, G.H - 50) + 'px'; fx.appendChild(s); setTimeout(() => s.remove(), 1050);
+}
+function bubble(L, text, far) {
+  const old = L.el.querySelector('.bub'); if (old) old.remove();
+  const b = document.createElement('div'); b.className = 'bub' + (far ? ' far' : ''); b.textContent = text; L.el.appendChild(b); setTimeout(() => b.remove(), 2400);
+}
+
+/* ---------- shift log ---------- */
+const tapeEl = $('tape');
+function tape(text, bad) {
+  if (S.mode !== 'play') return;
+  const left = Math.max(0, Math.ceil(CFG.round - S.t)), clk = Math.floor(left / 60) + ':' + String(left % 60).padStart(2, '0');
+  const p = document.createElement('p'); if (bad) p.className = 'x'; p.textContent = clk + '  ' + text; tapeEl.appendChild(p);
+  while (tapeEl.children.length > 6) tapeEl.children[1].remove();
+}
+
+/* ---------- hint ---------- */
+let hintFor = null; const hint = $('hint');
+function showHint(L) { hintFor = L; hint.classList.add('on'); placeHint(); }
+function placeHint() { if (!hintFor) return; const q = tagXY(hintFor); hint.style.left = q.x + 'px'; hint.style.top = q.y + 'px'; hint.style.width = G.tagW + 'px'; hint.style.height = G.tagH + 'px'; }
+function hideHint() { hintFor = null; hint.classList.remove('on'); }
+
+/* ---------- shoppers ---------- */
+function addShopper() { S.sh.push({ f: 0, v: (1 / CFG.travel) * rr(.9, 1.1), lane: rr(-6.5, 6.5), k: 0, st: 0, a: 0, drift: rr(-.35, .35), cause: null }); }
+function checkLeave(p, i) {
+  let keep = 1; const ws = [];
+  if (i === 0) { keep *= 1 - CFG.browse; ws.push([null, CFG.browse]); }
+  for (const L of S.leaks) if (L.st === i) { keep *= 1 - L.sev; ws.push([L, L.sev]); }
+  if (rnd() >= 1 - keep) return;
+  let r = rnd() * ws.reduce((a, w) => a + w[1], 0), cause = null;
+  for (const w of ws) { r -= w[1]; if (r <= 0) { cause = w[0]; break; } }
+  p.st = cause ? 1 : 2; p.a = 0; p.f = ST[i].f; p.cause = cause;
+  if (cause) {
+    cause.lost++; cause.lostEl.textContent = '−' + cause.lost;
+    if (S.mode === 'guide') Sound.drip();
+    if (S.mode === 'play') { Sound.drip(); S.lostBy[cause.def.name] = (S.lostBy[cause.def.name] || 0) + 1; }
+    if (S.rt - cause.lastBub > 2.9) { cause.lastBub = S.rt; bubble(cause, cause.def.quote); }
+  }
+  if (S.mode === 'play') { S.left++; if (!cause) S.browse++; }
+}
+function moveShoppers(dt) {
+  const out = [];
+  for (const p of S.sh) {
+    if (p.st === 0) {
+      p.f += dt * p.v;
+      while (p.st === 0 && p.k < 4 && p.f >= ST[p.k].f) { checkLeave(p, p.k); if (p.st === 0) p.k++; }
+      if (p.st === 0 && p.f >= 1) { if (S.mode === 'play') { S.paid++; Sound.tik(); paidPop = true; } continue; }
+    } else { p.a += dt; if (p.a > 1.3) continue; }
+    out.push(p);
+  }
+  S.sh = out;
+}
+let paidPop = false;
+
+/* ---------- loop ---------- */
+function rate() { if (S.bf) return CFG.rateBF; if (S.t < 8) return CFG.rate0; return CFG.rate1 + (CFG.rate2 - CFG.rate1) * Math.min(1, (S.t - 8) / 65); }
+function step(rdt) {
+  if (S.mode === 'guide') { const dt = rdt * S.ts; S.rt += rdt; S.acc += 2.1 * dt; while (S.acc >= 1) { S.acc--; addShopper(); } for (const L of S.leaks) L.sev = L.base; moveShoppers(dt); if (GS === 0 && S.rt > 4.5) guide(1); return; }
+  if (S.mode === 'title') { S.rt += rdt; S.acc += 2.2 * rdt; while (S.acc >= 1) { S.acc--; addShopper(); } moveShoppers(rdt); return; }
+  if (S.mode === 'over') { const keep = []; for (const p of S.sh) { if (p.st) { p.a += rdt; if (p.a <= 1.3) keep.push(p); } else keep.push(p); } S.sh = keep; return; }
+  if (S.paused) return;
+  const dt = rdt * S.ts;
+  S.t += dt; S.rt += rdt;
+  const left = CFG.round - S.t;
+  if (!S.bf && left <= CFG.bfLeft) startBF();
+  S.acc += rate() * dt; while (S.acc >= 1) { S.acc--; addShopper(); }
+  if (S.t >= S.nextLeak) spawnLeak();
+  for (const L of S.leaks) { L.age += dt; L.sev = Math.min(L.max, L.base + CFG.grow * L.age); }
+  moveShoppers(dt);
+  const sec = Math.ceil(left);
+  if (left <= 10 && sec !== S.lastSec) { S.lastSec = sec; if (sec > 0) Sound.tick(); }
+  if (left <= 0) endRound();
+}
+function startBF() {
+  S.bf = true; const b = $('banner'); b.classList.remove('go'); void b.offsetWidth; b.classList.add('go');
+  Sound.bf(); tape('» Black Friday: traffic surges', true); spawnLeak(DEF.slow); S.nextLeak = S.t + 4;
+}
+
+/* ---------- drawing ---------- */
+function line(a, b) { ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke(); }
+function face(x, y, dx, dy, alpha, mode) {
+  const c = ctx, k = G.k, r = 5.6 * k; c.globalAlpha = alpha;
+  c.beginPath(); c.arc(x, y, r, 0, 6.2832);
+  if (mode === 0) { c.fillStyle = COL.ink; c.fill(); c.fillStyle = COL.card; }
+  else { c.lineWidth = 1.8; c.strokeStyle = mode === 1 ? COL.red : COL.ink2; c.stroke(); c.fillStyle = c.strokeStyle; }
+  const px = -dy, py = dx;
+  c.beginPath(); c.arc(x + (dx * 2.2 + px * 2.1) * k, y + (dy * 2.2 + py * 2.1) * k, 1.3 * k, 0, 6.2832); c.arc(x + (dx * 2.2 - px * 2.1) * k, y + (dy * 2.2 - py * 2.1) * k, 1.3 * k, 0, 6.2832); c.fill();
+  c.globalAlpha = 1;
+}
+function draw() {
+  const c = ctx, h = G.half, L = G.len, k = G.k;
+  c.clearRect(0, 0, G.W, G.H);
+  const a = at(0, -h), b = at(L, h);
+  c.fillStyle = COL.card; c.fillRect(Math.min(a.x, b.x), Math.min(a.y, b.y), Math.abs(b.x - a.x), Math.abs(b.y - a.y));
+  c.strokeStyle = COL.ink2; c.lineWidth = 1.5; c.setLineDash([3, 4]);
+  for (const s of ST) line(at(s.f * L, -h + 2), at(s.f * L, h - 2));
+  c.setLineDash([]); c.strokeStyle = COL.ink; c.lineWidth = 2.2; c.lineCap = 'round';
+  line(at(0, -h), at(L, -h));
+  const tears = [];
+  for (let i = 0; i < 4; i++) { let m = 0; for (const k of S.leaks) if (k.st === i) m = Math.max(m, k.sev); if (m > 0) tears.push([ST[i].f * L, (14 + 34 * m) * k]); }
+  let s0 = 0; for (const [s, w] of tears) { line(at(s0, h), at(s - w / 2, h)); s0 = s + w / 2; } line(at(s0, h), at(L, h));
+  c.strokeStyle = COL.red; c.lineWidth = 2.4;
+  for (const [s, w] of tears) { c.beginPath(); const n = Math.max(3, Math.round(w / 6)); for (let j = 0; j <= n; j++) { const p = at(s - w / 2 + w * j / n, h + (j % 2 ? 5 : -2) * G.k); j ? c.lineTo(p.x, p.y) : c.moveTo(p.x, p.y); } c.stroke(); }
+  c.fillStyle = COL.ink; const e = at(L, 0), e1 = at(L - 12 * k, -h - 6 * k), e2 = at(L - 12 * k, h + 6 * k);
+  c.beginPath(); c.moveTo(e.x + G.tx * 8 * k, e.y + G.ty * 8 * k); c.lineTo(e1.x, e1.y); c.lineTo(e2.x, e2.y); c.closePath(); c.fill();
+  for (const p of S.sh) {
+    if (p.st === 0) { const q = at(p.f * L, p.lane * k); face(q.x, q.y, G.tx, G.ty, 1, 0); }
+    else {
+      const e = p.a / 1.3, d = (1 - (1 - e) * (1 - e)) * (p.st === 1 ? 92 : 66) * k, side = p.st === 1 ? 1 : -1;
+      const q = at(p.f * L + p.drift * d, side * (h + 3 + d)); face(q.x, q.y, G.nx * side, G.ny * side, 1 - e, p.st);
+    }
+  }
+}
+
+/* ---------- HUD ---------- */
+const clockEl = $('clock'), keptN = $('keptN'), fillEl = $('fill');
+let hudT = 0, lastHud = '';
+function hud(now) {
+  if (now - hudT < 100) return; hudT = now;
+  const left = S.mode === 'play' ? Math.max(0, CFG.round - S.t) : S.mode === 'over' ? 0 : CFG.round;
+  const sec = Math.ceil(left), clk = Math.floor(sec / 60) + ':' + String(sec % 60).padStart(2, '0');
+  const tot = S.paid + S.left, k = tot >= 5 ? Math.round(100 * S.paid / tot) : null;
+  const key = clk + '|' + k + '|' + S.paid + '|' + (left <= CFG.bfLeft && S.mode === 'play') + S.mode;
+  if (key !== lastHud) {
+    lastHud = key; clockEl.textContent = S.mode === 'guide' ? 'Practice' : clk; clockEl.classList.toggle('hot', S.mode === 'play' && left <= CFG.bfLeft); clockEl.classList.toggle('pr', S.mode === 'guide');
+    keptN.firstChild.textContent = k === null ? '–' : k + '%'; fillEl.style.width = (k || 0) + '%'; paidN.textContent = S.paid;
+  }
+  if (paidPop) { paidPop = false; paidLab.classList.remove('pop'); void paidLab.offsetWidth; paidLab.classList.add('pop'); }
+  for (const L of S.leaks) L.el.classList.toggle('hot', L.sev > .6);
+}
+
+/* ---------- panel ---------- */
+const pOpts = $('pOpts'), pFb = $('pFb'), pStamp = $('pStamp');
+let hideTimer = 0;
+function openPanel(L) {
+  if ((S.mode !== 'play' && S.mode !== 'guide') || !L || !S.leaks.includes(L) || L.demo) return;
+  if (S.mode === 'guide') coachEl.hidden = true;
+  $('pAsk').textContent = S.mode === 'guide' ? 'Which fix keeps them? Pick one. No clock in practice.' : 'Pick a fix. Time slows while you choose.';
+  clearTimeout(hideTimer);
+  if (S.panel) S.panel.el.classList.remove('on');
+  S.panel = L; S.ts = CFG.slow; stage.classList.add('slowmo'); L.el.classList.add('on');
+  $('pWhere').textContent = `Leak at ${ST[L.st].name}` + (L.bf ? ' · caused by a fix' : '');
+  $('pName').textContent = L.def.name; $('pQuote').textContent = '“' + L.def.quote + '”';
+  pFb.textContent = ''; pFb.className = ''; pStamp.className = '';
+  renderOpts();
+  const top = !G.horiz && tagXY(L).y > G.H * 0.48;
+  panel.classList.toggle('top', top); panel.hidden = false;
+  Sound.click(); if (hintFor) { SESSION.hinted = true; hideHint(); }
+}
+function renderOpts() {
+  const L = S.panel; if (!L) return;
+  pOpts.innerHTML = L.opts.map((o, i) => `<button class="opt" data-i="${i}" ${o.used ? 'disabled' : ''}><kbd>${i + 1}</kbd><span>${o.t}</span><em>${o.k === 'bait' ? 'backfired' : 'no effect'}</em></button>`).join('');
+}
+function closePanel() {
+  if (S.panel) S.panel.el.classList.remove('on');
+  S.panel = null; S.ts = 1; stage.classList.remove('slowmo'); panel.hidden = true;
+  if (S.mode === 'guide') coachEl.hidden = false;
+}
+function choose(i) {
+  const L = S.panel; if (!L || (S.mode !== 'play' && S.mode !== 'guide')) return;
+  const o = L.opts[i]; if (!o || o.used) return;
+  if (o.k === 'right') { seal(L); return; }
+  o.used = true;
+  tape((o.k === 'bait' ? '✗ Backfired: ' : '– No effect: ') + o.t, o.k === 'bait');
+  if (o.k === 'bait') { S.stats.backfires++; Sound.backfire(); const added = backfire(L); pFb.textContent = added ? 'Backfired. That fix opened a new leak.' : 'Backfired. The leak got worse.'; pFb.className = 'bad'; stage.classList.remove('shake'); void stage.offsetWidth; stage.classList.add('shake'); }
+  else { S.stats.duds++; Sound.dud(); pFb.textContent = 'No effect. They’re still leaving.'; pFb.className = ''; }
+  if (S.mode === 'guide' && (o.k !== 'bait' || pFb.textContent.includes('new leak'))) { const w = WHY[L.bf ? 'bf' : L.def.id]; if (w && w[o.k]) pFb.textContent = w[o.k]; }
+  renderOpts();
+}
+function backfire(L) {
+  if (leaksAt(L.st).length >= 2) { L.base = Math.min(.9, L.base + .12); L.max = Math.min(.95, L.max + .1); return false; }
+  addLeak(bfDef(L.def), L.st, L); return true;
+}
+function seal(L) {
+  S.leaks = S.leaks.filter(x => x !== L); S.stats.sealed++;
+  const ft = S.rt - L.r0; if (ft < S.stats.fast) S.stats.fast = ft;
+  if (!L.bf) { const e = S.seen.get(L.def.id); if (e) e.sealed = true; }
+  removeTag(L, true); Sound.seal(); tape('✓ Sealed: ' + (L.bf ? L.def.right : L.def.lesson));
+  S.panel = null; S.ts = 1; stage.classList.remove('slowmo');
+  pStamp.textContent = 'Sealed'; pStamp.className = 'go'; pFb.textContent = '';
+  hideTimer = setTimeout(() => { if (!S.panel) panel.hidden = true; }, 430);
+  if (S.mode === 'guide') { guideSealed(L); coachEl.hidden = true; setTimeout(() => { if (!S.panel && S.mode === 'guide') coachEl.hidden = false; }, 450); }
+}
+
+/* ---------- practice round ---------- */
+const WHY = {
+  shipping: { right: 'Surprise costs at the last step are a top reason people quit. Show them early and there’s no shock.',
+    bait: 'Backfired. A pop-up is one more thing between the shopper and Pay. It opened its own leak: the dashed one.',
+    dud: 'No effect. A bigger button doesn’t make a surprise €6.90 feel fair.' },
+  coupon: { right: 'An empty code box tells people someone else pays less, so they leave to hunt for codes. Tucked away, it stops tempting them.',
+    bait: 'Backfired. A bigger box sends even more people off to search for codes. See the new dashed leak?',
+    dud: 'No effect. People still see an empty box and go looking.' },
+  bf: { right: 'Undoing a bad change is a fix too. Many shops make this mistake and never notice.', dud: 'No effect. Waiting doesn’t stop people leaving.' }
+};
+const coachEl = $('coach'), cNext = $('cNext');
+let GS = 0, onNext = null;
+function coach(label, q, t, btn, fn) {
+  $('cL').textContent = label; $('cQ').textContent = q; $('cT').innerHTML = t;
+  cNext.hidden = !btn; if (btn) cNext.innerHTML = btn; onNext = fn || null; $('cSkip').hidden = label === 'Ready';
+  coachEl.hidden = !!S.panel;
+}
+function startGuide() {
+  clearLeaks(); closePanel();
+  Object.assign(S, { pool: [], mode: 'guide', t: 0, rt: 0, ts: 1, paused: false, sh: [], acc: 0, paid: 0, left: 0, browse: 0, nextLeak: 999, deck: [], bf: false, first: true, lastSec: 99, seen: new Map(), lostBy: {}, res: null,
+    stats: { opened: 0, sealed: 0, backfires: 0, duds: 0, fast: Infinity } });
+  $('start').hidden = true; $('end').hidden = true; fx.innerHTML = ''; lastHud = ''; GS = 0; layout(); Sound.start();
+  coach('Practice · no clock', 'Shoppers flow from Cart to Paid.', 'A few leave at Cart because they’re only browsing. That’s normal. Your job is everyone else.', null);
+}
+function guide(n) {
+  GS = n;
+  if (n === 1) { const L = addLeak(DEF.shipping, 1, null); showHint(L);
+    coach('Practice 1 of 2', 'Why are shoppers leaving at Delivery?', 'Tap the red leak to see what they say, then <b>pick the fix you think works</b>.', null); }
+  if (n === 3) { const L = addLeak(DEF.coupon, 0, null); showHint(L);
+    coach('Practice 2 of 2', 'New leak at Cart. What would you do?', 'Careful: <b>some fixes make it worse</b>. Tap the leak.', null); }
+  if (n === 5) { hideHint();
+    coach('Ready', 'You’ve got the job.', `A real shift lasts ${Math.floor(CFG.round / 60)}:${String(CFG.round % 60).padStart(2, '0')}. Leaks keep coming and grow the longer they stay open. Time slows while you choose. <b>Beat the average shop: about 30% of shoppers reach Paid.</b>`,
+      'Start the shift ▸', () => { SESSION.guided = true; startRound(); }); }
+}
+function guideNext() {
+  const bfOpen = S.leaks.find(x => x.bf), baseOpen = S.leaks.find(x => !x.bf);
+  if (bfOpen && !baseOpen) { showHint(bfOpen); return coach('Practice', 'Now undo your own change.', 'The dashed leak came from your fix. Tap it and roll it back.', null); }
+  if (baseOpen) { showHint(baseOpen); return coach('Practice', 'One leak is still open.', 'Tap it and pick the fix that removes the problem.', null); }
+  guide(GS < 3 ? 3 : 5);
+}
+function guideSealed(L) {
+  const key = L.bf ? 'bf' : L.def.id;
+  coach('Sealed ✓', L.bf ? 'Rolled back.' : L.def.id === 'shipping' ? 'No more surprise.' : 'No more code hunting.', WHY[key].right, 'Next ▸', guideNext);
+}
+cNext.addEventListener('click', () => { const f = onNext; onNext = null; if (f) f(); });
+$('cSkip').addEventListener('click', () => { SESSION.guided = true; SESSION.hinted = true; startRound(); });
+
+/* ---------- rounds ---------- */
+function clearLeaks() { for (const L of S.leaks) L.el.remove(); S.leaks = []; hideHint(); }
+function toTitle() {
+  S.mode = 'title'; clearLeaks(); S.sh = []; S.rt = 0;
+  if (G.horiz) addLeak(DEF.form, 2, null, true); else addLeak(DEF.shipping, 1, null, true);
+}
+function startRound() {
+  clearLeaks(); closePanel();
+  const rest = LEAKS.map(d => d.id).filter(id => id !== 'shipping' && id !== 'slow');
+  const pool = [...shuffle(rest.filter(id => !SESSION.found.has(id))), ...shuffle(rest.filter(id => SESSION.found.has(id)))].slice(0, CFG.pool);
+  Object.assign(S, { pool, mode: 'play', t: 0, rt: 0, ts: 1, paused: false, sh: [], acc: 0, paid: 0, left: 0, browse: 0, nextLeak: 1.8, deck: [], bf: false, first: false, lastSec: 99, seen: new Map(), lostBy: {}, res: null,
+    stats: { opened: 0, sealed: 0, backfires: 0, duds: 0, fast: Infinity } });
+  $('start').hidden = true; $('end').hidden = true; $('banner').classList.remove('go'); coachEl.hidden = true;
+  fx.innerHTML = ''; lastHud = ''; tapeEl.innerHTML = '<b>Shift log</b>'; layout(); Sound.start();
+}
+function grade(k) { return CFG.grades.find(g => k >= g[0]); }
+function endRound() {
+  S.mode = 'over'; closePanel();
+  for (const L of S.leaks) L.el.classList.add('closed');
+  stampAt(G.W / 2 - 70, G.H * .42, 'Shop closed', true); Sound.closed();
+  const tot = S.paid + S.left, kept = tot ? Math.round(100 * S.paid / tot) : 0, g = grade(kept);
+  const big = Object.entries(S.lostBy).sort((a, b) => b[1] - a[1])[0];
+  S.res = { kept, tot, paid: S.paid, browse: S.browse, leaked: S.left - S.browse, grade: g[1], title: g[2], next: CFG.grades[CFG.grades.indexOf(g) - 1] || null, big,
+    opened: S.stats.opened, sealed: S.stats.sealed, backfires: S.stats.backfires, duds: S.stats.duds, fast: S.stats.fast, seen: [...S.seen.values()], found: 0, best: 0, n: 0 };
+  SESSION.rounds++; SESSION.best = Math.max(SESSION.best, kept);
+  S.res.found = SESSION.found.size; S.res.best = SESSION.best; S.res.n = SESSION.rounds;
+  setTimeout(() => receipt(S.res), SPEED > 1 ? 50 : 1200);
+}
+function receipt(r) {
+  const d = new Date(), dd = String(d.getDate()).padStart(2, '0') + '.' + String(d.getMonth() + 1).padStart(2, '0') + '.' + d.getFullYear(), tt = String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+  const diff = r.kept - CFG.avg;
+  const verdict = diff === 0 ? 'You matched the average shop.' : diff > 0 ? `You beat the average shop by ${diff} point${diff === 1 ? '' : 's'}.` : `The average shop beat you by ${-diff} point${diff === -1 ? '' : 's'}.`;
+  const nxt = r.next ? `Next: ${r.next[1]} at ${r.next[0]}%, ${r.next[0] - r.kept} point${r.next[0] - r.kept === 1 ? '' : 's'} away.` : 'Top grade. Can you keep even more?';
+  const fast = isFinite(r.fast) ? r.fast.toFixed(1) + ' s' : '–';
+  const list = r.seen.map(e => `<div><i class="${e.sealed ? '' : 'red'}">${e.sealed ? '✓' : '✗'}</i><span>${e.def.name}<small>${e.sealed ? 'Fixed: ' : 'Fix: '}${e.def.lesson}</small></span></div>`).join('');
+  const hidden = LEAKS.length - r.found;
+  let bars = '', x = 0, sd = r.kept * 7919 + r.paid * 31 + r.n;
+  while (x < 380) { sd = (sd * 1103515245 + 12345) & 0x7fffffff; const w = 1 + (sd % 4), gap = 1 + ((sd >> 3) % 3); bars += `<rect x="${x}" y="0" width="${w}" height="46"/>`; x += w + gap; }
+  const rows = [
+    `<h2>Seal the Sale</h2>`,
+    `<p class="c">Checkout repair shop · receipt #${String(r.n).padStart(4, '0')}</p>`,
+    `<div class="row"><span>${dd} ${tt}</span><span>Shift ${Math.floor(CFG.round / 60)}:${String(CFG.round % 60).padStart(2, '0')}</span></div>`,
+    `<hr>`,
+    `<div class="row"><span>Shoppers at checkout</span><b>${r.tot}</b></div>`,
+    `<div class="row sub"><span>Just browsing*</span><b>${r.browse}</b></div>`,
+    `<div class="row sub"><span>Lost to leaks</span><b>${r.leaked}</b></div>`,
+    `<div class="row"><span>Orders paid</span><b>${r.paid}</b></div>`,
+    `<hr class="dbl">`,
+    `<div class="row big"><span>You kept</span><b>${r.kept}%</b></div>`,
+    `<div class="row"><span>Average shop**</span><b>about ${CFG.avg}%</b></div>`,
+    `<div class="gr"><div class="g" style="--d:${(14 * 45 + 250)}ms">${r.grade}</div><div><div class="t">${r.title}</div><div class="${diff >= 0 ? '' : 'red'}">${verdict}</div></div></div>`,
+    `<p class="note">${nxt}${r.n > 1 ? ` Best this session: ${r.best}%.` : ''}</p>`,
+    `<hr>`,
+    `<div class="row"><span>Leaks sealed</span><b>${r.sealed} of ${r.opened}</b></div>`,
+    `<div class="row"><span>Backfired fixes</span><b>${r.backfires}</b></div>`,
+    `<div class="row"><span>Fastest fix</span><b>${fast}</b></div>`,
+    r.big ? `<div class="row"><span>Biggest leak</span><b>${r.big[1]} lost</b></div><p class="note" style="text-align:right">${r.big[0]}</p>` : '',
+    `<hr>`,
+    `<p><b>What fixes each leak</b></p>`,
+    `<div class="lst">${list}</div>`,
+    `<p class="note" style="margin-top:10px">Leaks found: ${r.found} of ${LEAKS.length}${hidden ? ` · ${hidden} still hidden` : ' · all found'}</p>`,
+    `<hr>`,
+    `<p class="note">* Some shoppers never meant to buy. No fix brings them back.</p>`,
+    `<p class="note">** About 70% of online carts are abandoned (Baymard Institute, average of 50 studies).</p>`,
+    `<svg viewBox="0 0 380 46" preserveAspectRatio="none" aria-hidden="true" fill="#1A1917">${bars}</svg>`,
+    `<p class="c note">A game by Wing Yi Ng · thank you for shopping</p>`
+  ].filter(Boolean);
+  const rc = $('rc'); rc.innerHTML = rows.join('');
+  [...rc.children].forEach((el, i) => el.style.setProperty('--i', i));
+  const end = $('end'); end.hidden = false; end.scrollTop = 0;
+  Sound.print(); setTimeout(() => Sound.bell(), 14 * 45 + 450);
+}
+
+/* ---------- events ---------- */
+leaksEl.addEventListener('click', e => { const b = e.target.closest('.leak'); if (!b) return; const L = S.leaks.find(x => x.uid == b.dataset.uid); if (L) openPanel(L); });
+pOpts.addEventListener('click', e => { const b = e.target.closest('.opt'); if (b) choose(+b.dataset.i); });
+$('pX').addEventListener('click', closePanel);
+stage.addEventListener('pointerdown', e => { if (S.panel && !e.target.closest('.leak')) closePanel(); });
+$('go').addEventListener('click', () => { Sound.init(); SESSION.guided ? startRound() : startGuide(); });
+$('again').addEventListener('click', () => { Sound.init(); startRound(); });
+$('resume').addEventListener('click', () => { $('pause').hidden = true; S.paused = false; last = performance.now(); });
+const mute = $('mute');
+mute.addEventListener('click', () => { Sound.init(); Sound.on = !Sound.on; mute.setAttribute('aria-pressed', String(!Sound.on)); mute.setAttribute('aria-label', Sound.on ? 'Mute sound' : 'Turn sound on'); });
+document.addEventListener('keydown', e => {
+  if (S.mode === 'guide' && !S.panel && e.key === 'Enter' && onNext && document.activeElement === document.body) { e.preventDefault(); cNext.click(); return; }
+  if (S.panel) { const i = '123'.indexOf(e.key); if (i >= 0) { choose(i); e.preventDefault(); } else if (e.key === 'Escape') closePanel(); }
+  else if (e.key === 'Enter' && document.activeElement === document.body && (!$('start').hidden || (!$('end').hidden && S.mode === 'over'))) { Sound.init(); SESSION.guided ? startRound() : startGuide(); }
+});
+document.addEventListener('visibilitychange', () => { if (document.hidden && S.mode === 'play' && !S.paused) { S.paused = true; $('pause').hidden = false; } });
+const ro = new ResizeObserver(() => layout()); ro.observe(stage);
+const themeObs = new MutationObserver(() => readCols()); themeObs.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', readCols);
+
+let last = performance.now();
+function frame(now) {
+  const dt = Math.min(.05, (now - last) / 1000); last = now;
+  for (let k = 0; k < SPEED; k++) step(dt);
+  draw(); hud(now);
+  requestAnimationFrame(frame);
+}
+
+if (TEST) window.__seal = {
+  S, SESSION, CFG, DEF, LEAKS, start: () => startRound(), guide: () => startGuide(), get GS() { return GS; }, open: L => openPanel(typeof L === 'object' ? L : S.leaks.find(x => x.uid === L)), choose, close: closePanel, step,
+  seed: v => { seed = v >>> 0; }, receipt: r => receipt(r), grade, addLeak, ST,
+  fast(bot) { startRound(); let n = 0; while (S.mode === 'play' && n < 100000) { bot(); step(1 / 60); n++; } return S.res; }
+};
+
+function boot(d) {
+  if (d && d.found) { SESSION.rounds = d.rounds | 0; SESSION.best = d.best | 0; d.found.forEach(x => SESSION.found.add(x)); SESSION.hinted = !!d.hinted; SESSION.guided = !!d.guided; }
+  layout(); toTitle(); requestAnimationFrame(t => { last = t; frame(t); });
+}
+window.claude?.hot?.snapshot?.(() => ({ rounds: SESSION.rounds, best: SESSION.best, found: [...SESSION.found], hinted: SESSION.hinted, guided: SESSION.guided }));
+window.claude?.hot?.ready ? window.claude.hot.ready(boot) : boot(window.claude?.hot?.data ?? {});
+}
+</script>
+</body>
+</html>
