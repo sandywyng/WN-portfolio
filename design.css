@@ -88,3 +88,12 @@
 .project-visual .evidence-table caption{padding:8px 4px 0}
 .panel-sample-image{display:none}
 @media(max-width:1279px){.project-visual .evidence-table-wrap{display:none}.panel-sample-image{display:block;margin:14px 0;color:inherit;align-self:stretch}.panel-sample-image img{display:block;width:100%;height:auto;border-radius:6px;border:1px solid var(--line);background:#fff}.panel-sample-image span{display:inline-block;margin-top:10px;font-size:14px;text-decoration:underline;text-underline-offset:3px}}
+
+/* Link band to the separate AI playground page, between the case studies and services. */
+.playground-band{display:flex;align-items:flex-end;justify-content:space-between;gap:24px 40px;flex-wrap:wrap;margin:48px 0 0;padding:30px;border:1px solid var(--line);border-radius:var(--curve);background:#fff}
+.playground-band>div{max-width:680px}
+.playground-band .eyebrow{display:block;color:var(--purple-dark);margin-bottom:10px}
+.playground-band h2{font:400 32px/1.2 Georgia,'Times New Roman',serif;letter-spacing:-.6px;margin:0 0 10px}
+.playground-band p{font-size:var(--copy-size);line-height:var(--copy-leading);color:var(--muted);margin:0}
+.playground-band .text-link{font-size:15px;white-space:nowrap}
+@media(max-width:700px){.playground-band{padding:22px}.playground-band h2{font-size:27px}}
