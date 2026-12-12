@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Seal the Sale</title>
-  <meta name="description" content="A 2-minute browser game about why shoppers leave at checkout. Tap the leaks, pick the right fix, and avoid the tempting ones that backfire.">
+  <meta name="description" content="A short browser game about why shoppers leave at checkout. Tap the leaks, pick the right fix, and avoid the tempting ones that backfire.">
   <meta name="author" content="Wing Yi Ng">
   <link rel="canonical" href="https://sandywyng.github.io/WN-portfolio/ai-playground/seal-the-sale/">
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
@@ -12,7 +12,7 @@
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://sandywyng.github.io/WN-portfolio/ai-playground/seal-the-sale/">
   <meta property="og:title" content="Seal the Sale">
-  <meta property="og:description" content="A 2-minute browser game about why shoppers leave at checkout. Tap the leaks, pick the right fix, and avoid the tempting ones that backfire.">
+  <meta property="og:description" content="A short browser game about why shoppers leave at checkout. Tap the leaks, pick the right fix, and avoid the tempting ones that backfire.">
   <meta property="og:image" content="https://sandywyng.github.io/WN-portfolio/ai-playground/seal-the-sale/share.jpg">
   <meta property="og:image:type" content="image/jpeg">
   <meta property="og:image:width" content="1200">
@@ -44,13 +44,10 @@ button:focus-visible{outline:3px solid var(--red);outline-offset:3px}
 #clock.hot{color:var(--red)}
 #clock.pr{font-size:22px;color:var(--ink2)}
 #right{display:flex;align-items:center;justify-content:flex-end;gap:14px}
-#kept{display:grid;gap:5px;justify-items:end}
-#keptN{font:700 18px/1 var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap}
-#keptN small{font:400 13px var(--mono);color:var(--ink2)}
-#bar{position:relative;width:min(130px,26vw);height:9px;border:1.5px solid var(--ink);margin-bottom:20px}
-#fill{position:absolute;inset:0 auto 0 0;width:0;background:var(--ink);transition:width .3s}
-#avg{position:absolute;left:30%;top:-5px;bottom:-5px;width:2px;background:var(--red)}
-#avg::after{content:"avg";position:absolute;top:17px;left:50%;transform:translateX(-50%);font:600 13px/1 var(--mono);color:var(--red)}
+#kept{display:grid;gap:4px;justify-items:end;text-align:right}
+#keptN{font:700 19px/1 var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+#keptN.low{color:var(--red)}
+#keptA{font:400 13px/1 var(--mono);color:var(--ink2);white-space:nowrap}
 #mute{width:44px;height:44px;display:grid;place-items:center;border:1.5px solid var(--ink)}
 #mute svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
 #mute .x{display:none}#mute[aria-pressed=true] .x{display:inline}#mute[aria-pressed=true] .w{display:none}
@@ -60,7 +57,7 @@ button:focus-visible{outline:3px solid var(--red);outline-offset:3px}
   <div id="brand">Seal the Sale</div>
   <div id="clock" aria-label="Time left">1:30</div>
   <div id="right">
-    <div id="kept"><div id="keptN">–<small> kept</small></div><div id="bar" aria-hidden="true"><i id="fill"></i><b id="avg"></b></div></div>
+    <div id="kept" aria-live="off"><div id="keptN">Kept –</div><div id="keptA">Average shop 30%</div></div>
     <button id="mute" aria-label="Mute sound" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/><path class="w" d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/><path class="x" d="M16 9l5 6M21 9l-5 6"/></svg></button>
   </div>
 </header>
@@ -148,7 +145,7 @@ button:focus-visible{outline:3px solid var(--red);outline-offset:3px}
 #pWhere{font:600 13px var(--mono);color:var(--ink2);padding-right:44px}
 #pName{font:900 clamp(26px,5vw,32px)/1.05 var(--disp);font-stretch:80%;margin:4px 0 6px;padding-right:40px}
 #pQuote{font:600 15px/1.35 var(--mono);color:var(--red)}
-#pAsk{font:13px var(--mono);color:var(--ink2);margin:12px 0 2px}
+#pAsk{font:600 14px/1.4 var(--mono);margin:12px 0 2px}
 #pX{position:absolute;right:8px;top:8px;width:44px;height:44px;font:400 28px/1 var(--mono)}
 .opt{position:relative;display:flex;align-items:center;gap:10px;width:100%;min-height:52px;margin-top:8px;padding:9px 12px;border:1.5px solid var(--ink);background:var(--card);text-align:left;font:600 15px/1.3 var(--mono)}
 .opt kbd{flex:none;display:grid;place-items:center;width:24px;height:24px;border:1.5px solid currentColor;font:700 13px var(--mono)}
@@ -169,7 +166,7 @@ button:focus-visible{outline:3px solid var(--red);outline-offset:3px}
   <div id="pWhere"></div>
   <h2 id="pName"></h2>
   <p id="pQuote"></p>
-  <p id="pAsk">Pick a fix. Time slows while you choose.</p>
+  <p id="pAsk"></p>
   <div id="pOpts"></div>
   <div id="pFb" aria-live="polite"></div>
   <button id="pX" aria-label="Close">×</button>
@@ -182,8 +179,14 @@ button:focus-visible{outline:3px solid var(--red);outline-offset:3px}
 #start{place-items:end center;background:linear-gradient(transparent 20%,color-mix(in srgb,var(--bg) 82%,transparent) 55%)}
 .card{width:min(540px,100%);background:var(--card);border:2px solid var(--ink);box-shadow:8px 8px 0 var(--ink);padding:clamp(20px,4vw,32px);margin-bottom:max(4px,env(safe-area-inset-bottom))}
 #start h1{font:900 clamp(54px,12vw,92px)/.88 var(--disp);font-stretch:75%;letter-spacing:-.01em}
-.lede{font:16px/1.5 var(--mono);margin:14px 0 16px;max-width:44ch}
-.legend{display:flex;flex-wrap:wrap;gap:10px 20px;margin-bottom:22px;font:13px/1 var(--mono);color:var(--ink2)}
+.lede{font:16px/1.5 var(--mono);margin:14px 0 14px;max-width:46ch}
+.rules{list-style:none;display:grid;gap:10px;margin:0 0 22px;font:15px/1.4 var(--mono)}
+.rules li{display:grid;grid-template-columns:22px minmax(0,1fr);gap:10px;align-items:start}
+.rules i{display:grid;place-items:center;width:22px;height:22px;margin-top:-1px;font:900 14px/1 var(--disp);font-style:normal}
+.rules .d::before{content:"";width:12px;height:12px;border-radius:50%;background:var(--ink)}
+.rules .b{border-radius:50%;background:var(--red);color:#fff}
+.rules .k{border:2px solid var(--ink)}
+.rules .x{color:var(--red);font-size:18px}
 .legend span{display:flex;align-items:center;gap:7px}
 .legend .d{width:12px;height:12px;border-radius:50%;background:var(--ink)}
 .legend .b{display:grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--red);color:#fff;font:900 14px/1 var(--disp)}
@@ -192,6 +195,9 @@ button:focus-visible{outline:3px solid var(--red);outline-offset:3px}
 .btn:hover{transform:translate(-1px,-1px);box-shadow:6px 6px 0 var(--red)}
 .btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--red)}
 .fine{margin-top:16px;font:13px var(--mono);color:var(--ink2)}
+.rx{display:flex;align-items:center;gap:10px;min-height:44px;margin-top:10px;font:14px var(--mono);cursor:pointer}
+.rx input{width:20px;height:20px;accent-color:var(--ink);cursor:pointer}
+.again .rx{margin-top:0;padding:0 12px;background:var(--bg)}
 @media(min-width:600px) and (min-aspect-ratio:19/20){#start{place-items:end start;padding:24px;background:linear-gradient(90deg,color-mix(in srgb,var(--bg) 80%,transparent) 30%,transparent 60%)}}
 #pause{place-items:center;background:color-mix(in srgb,var(--bg) 80%,transparent)}
 #pause .card{width:min(360px,100%);text-align:center}
@@ -200,10 +206,16 @@ button:focus-visible{outline:3px solid var(--red);outline-offset:3px}
 <section id="start" class="ov">
   <div class="card">
     <h1>Seal the<br>Sale</h1>
-    <p class="lede">Shoppers are leaking out of your checkout. Tap a leak, pick the right fix, and keep them flowing to Paid. A short practice comes first.</p>
-    <div class="legend"><span><i class="d"></i>shopper</span><span><i class="b">!</i>leak, tap it</span><span><i class="p">Paid</i>the goal</span><span>about 2 minutes</span></div>
+    <p class="lede">Shoppers are leaking out of your checkout. Keep as many as you can flowing to Paid.</p>
+    <ul class="rules">
+      <li><i class="d"></i><span>Shoppers flow from Cart to Paid.</span></li>
+      <li><i class="b">!</i><span>A red leak means shoppers are leaving. Tap it.</span></li>
+      <li><i class="k">✓</i><span>Pick the fix that removes the problem. Time slows while you choose.</span></li>
+      <li><i class="x">✗</i><span>Wrong fixes cost you: one backfires, one does nothing.</span></li>
+    </ul>
     <button id="go" class="btn">Open the shop <span aria-hidden="true">▸</span></button>
-    <p class="fine">Sound on · mouse or touch · a game by <a href="../../">Wing Yi Ng</a>, built with Claude · <a href="../">AI playground</a></p>
+    <label class="rx"><input type="checkbox" class="rxBox"> Relaxed: pause the clock while I choose</label>
+    <p class="fine">Short practice first · 2 to 3 minutes · sound on · a game by <a href="../../">Wing Yi Ng</a>, built with Claude · <a href="../">AI playground</a></p>
   </div>
 </section>
 <section id="pause" class="ov" hidden>
@@ -239,11 +251,11 @@ button:focus-visible{outline:3px solid var(--red);outline-offset:3px}
 .rc .lst small{display:block;color:#5B5750;font-size:13px}
 .rc .note{font-size:13px;line-height:1.4;color:#5B5750}
 .rc svg{display:block;width:100%;height:46px;margin:14px 0 6px}
-.again{position:sticky;bottom:0;width:100%;display:flex;justify-content:center;gap:12px;padding:18px 0 calc(16px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--bg) 40%);margin-top:6px}
+.again{position:sticky;bottom:0;width:100%;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:12px;padding:18px 0 calc(16px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--bg) 40%);margin-top:6px}
 </style>
 <section id="end" class="ov" hidden>
   <div class="rwrap"><div class="rc" id="rc"></div></div>
-  <div class="again"><button id="again" class="btn">Play again <span aria-hidden="true">▸</span></button></div>
+  <div class="again"><button id="again" class="btn">Play again <span aria-hidden="true">▸</span></button><label class="rx"><input type="checkbox" class="rxBox"> Relaxed</label></div>
 </section>
 </div>
 
@@ -264,7 +276,7 @@ const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.f
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
 const CFG = { round: 90, bfLeft: 20, rate0: 1.6, rate1: 2.4, rate2: 2.9, rateBF: 4.8, travel: 7, browse: 0.16,
-  leak0: 0.40, grow: 0.055, leakMax: 0.82, back0: 0.36, slow: 0.3, maxOpen: 5, gap0: 13, gap1: 9.5, gapBF: 6.5, double: 0.15, pool: 8,
+  leak0: 0.35, grow: 0.055, leakMax: 0.82, back0: 0.36, slow: 0.25, dudCost: 2, idleGap: 5.5, maxOpen: 5, gap0: 13, gap1: 9.5, gapBF: 6.5, double: 0.15, pool: 8,
   grades: [[75, 'S', 'Frictionless'], [60, 'A', 'Conversion whisperer'], [45, 'B', 'Checkout plumber'], [31, 'C', 'Better than most'], [30, 'D', 'On par'], [0, 'F', 'Leaky bucket']], avg: 30 };
 
 const ST = [
@@ -344,7 +356,7 @@ const Sound = (() => {
 })();
 
 /* ---------- state ---------- */
-const SESSION = { rounds: 0, best: 0, found: new Set(), hinted: false, guided: false };
+const SESSION = { rounds: 0, best: 0, found: new Set(), hinted: false, guided: false, relaxed: false };
 const S = { mode: 'title', t: 0, rt: 0, ts: 1, paused: false, sh: [], leaks: [], acc: 0, paid: 0, left: 0, browse: 0, nextLeak: 2, deck: [], bf: false, first: false, panel: null, lastSec: 99, stats: {}, seen: new Map(), lostBy: {}, res: null };
 let UID = 0;
 const G = { k: 1, W: 0, H: 0, dpr: 1, horiz: true, x0: 0, y0: 0, len: 1, nx: 0, ny: 1, tx: 1, ty: 0, half: 13, tagW: 190, tagH: 50 };
@@ -400,15 +412,10 @@ function stationFor(def) {
 }
 const isOpen = id => S.leaks.some(L => L.def.id === id);
 function drawDef() {
-  for (let k = 0; k < 2; k++) {
-    if (!S.deck.length || k === 1) S.deck = shuffle((k === 1 ? [...S.pool, 'shipping', 'slow'] : [...S.pool]).filter(id => !isOpen(id)));
-    for (let i = 0; i < S.deck.length; i++) {
-      const d = DEF[S.deck[i]];
-      if (isOpen(d.id) || stationFor(d) < 0) continue;
-      S.deck.splice(i, 1); return d;
-    }
-  }
-  return null;
+  const ok = id => !isOpen(id) && stationFor(DEF[id]) >= 0;
+  for (let i = 0; i < S.pool.length; i++) { const id = S.pool[i]; if (!S.seen.has(id) && ok(id)) { S.pool.splice(i, 1); return DEF[id]; } }
+  const again = shuffle([...S.seen.keys()].filter(ok)).sort((a, b) => (S.missed.has(b) ? 1 : 0) - (S.missed.has(a) ? 1 : 0));
+  return again.length ? DEF[again[0]] : null;
 }
 const bfDef = d => ({ id: 'bf-' + d.id, st: d.st, name: d.bait.bf, quote: d.bait.q, right: d.bait.undo, dud: LEAKS.indexOf(d) % 2 ? 'Keep it and check the numbers again next week' : 'Wait a week and see' });
 
@@ -487,14 +494,14 @@ function checkLeave(p, i) {
   }
   if (S.mode === 'play') { S.left++; if (!cause) S.browse++; }
 }
-function moveShoppers(dt) {
+function moveShoppers(dt, adt = dt) {
   const out = [];
   for (const p of S.sh) {
     if (p.st === 0) {
       p.f += dt * p.v;
       while (p.st === 0 && p.k < 4 && p.f >= ST[p.k].f) { checkLeave(p, p.k); if (p.st === 0) p.k++; }
       if (p.st === 0 && p.f >= 1) { if (S.mode === 'play') { S.paid++; Sound.tik(); paidPop = true; } continue; }
-    } else { p.a += dt; if (p.a > 1.3) continue; }
+    } else { p.a += adt; if (p.a > 1.3) continue; }
     out.push(p);
   }
   S.sh = out;
@@ -504,7 +511,7 @@ let paidPop = false;
 /* ---------- loop ---------- */
 function rate() { if (S.bf) return CFG.rateBF; if (S.t < 8) return CFG.rate0; return CFG.rate1 + (CFG.rate2 - CFG.rate1) * Math.min(1, (S.t - 8) / 65); }
 function step(rdt) {
-  if (S.mode === 'guide') { const dt = rdt * S.ts; S.rt += rdt; S.acc += 2.1 * dt; while (S.acc >= 1) { S.acc--; addShopper(); } for (const L of S.leaks) L.sev = L.base; moveShoppers(dt); if (GS === 0 && S.rt > 4.5) guide(1); return; }
+  if (S.mode === 'guide') { const dt = rdt * S.ts; S.rt += rdt; S.acc += 2.1 * dt; while (S.acc >= 1) { S.acc--; addShopper(); } for (const L of S.leaks) L.sev = L.base; moveShoppers(dt, rdt); if (GS === 0 && S.rt > 3) guide(1); return; }
   if (S.mode === 'title') { S.rt += rdt; S.acc += 2.2 * rdt; while (S.acc >= 1) { S.acc--; addShopper(); } moveShoppers(rdt); return; }
   if (S.mode === 'over') { const keep = []; for (const p of S.sh) { if (p.st) { p.a += rdt; if (p.a <= 1.3) keep.push(p); } else keep.push(p); } S.sh = keep; return; }
   if (S.paused) return;
@@ -514,8 +521,9 @@ function step(rdt) {
   if (!S.bf && left <= CFG.bfLeft) startBF();
   S.acc += rate() * dt; while (S.acc >= 1) { S.acc--; addShopper(); }
   if (S.t >= S.nextLeak) spawnLeak();
+  if (!S.leaks.length && S.nextLeak - S.t > CFG.idleGap) S.nextLeak = S.t + CFG.idleGap;
   for (const L of S.leaks) { L.age += dt; L.sev = Math.min(L.max, L.base + CFG.grow * L.age); }
-  moveShoppers(dt);
+  moveShoppers(dt, rdt);
   const sec = Math.ceil(left);
   if (left <= 10 && sec !== S.lastSec) { S.lastSec = sec; if (sec > 0) Sound.tick(); }
   if (left <= 0) endRound();
@@ -555,6 +563,7 @@ function draw() {
   for (const p of S.sh) {
     if (p.st === 0) { const q = at(p.f * L, p.lane * k); face(q.x, q.y, G.tx, G.ty, 1, 0); }
     else {
+      if (p.a < 0) continue;
       const e = p.a / 1.3, d = (1 - (1 - e) * (1 - e)) * (p.st === 1 ? 92 : 66) * k, side = p.st === 1 ? 1 : -1;
       const q = at(p.f * L + p.drift * d, side * (h + 3 + d)); face(q.x, q.y, G.nx * side, G.ny * side, 1 - e, p.st);
     }
@@ -562,7 +571,7 @@ function draw() {
 }
 
 /* ---------- HUD ---------- */
-const clockEl = $('clock'), keptN = $('keptN'), fillEl = $('fill');
+const clockEl = $('clock'), keptN = $('keptN');
 let hudT = 0, lastHud = '';
 function hud(now) {
   if (now - hudT < 100) return; hudT = now;
@@ -572,7 +581,7 @@ function hud(now) {
   const key = clk + '|' + k + '|' + S.paid + '|' + (left <= CFG.bfLeft && S.mode === 'play') + S.mode;
   if (key !== lastHud) {
     lastHud = key; clockEl.textContent = S.mode === 'guide' ? 'Practice' : clk; clockEl.classList.toggle('hot', S.mode === 'play' && left <= CFG.bfLeft); clockEl.classList.toggle('pr', S.mode === 'guide');
-    keptN.firstChild.textContent = k === null ? '–' : k + '%'; fillEl.style.width = (k || 0) + '%'; paidN.textContent = S.paid;
+    keptN.textContent = 'Kept ' + (k === null ? '–' : k + '%'); keptN.classList.toggle('low', k !== null && k < CFG.avg); paidN.textContent = S.paid;
   }
   if (paidPop) { paidPop = false; paidLab.classList.remove('pop'); void paidLab.offsetWidth; paidLab.classList.add('pop'); }
   for (const L of S.leaks) L.el.classList.toggle('hot', L.sev > .6);
@@ -584,11 +593,11 @@ let hideTimer = 0;
 function openPanel(L) {
   if ((S.mode !== 'play' && S.mode !== 'guide') || !L || !S.leaks.includes(L) || L.demo) return;
   if (S.mode === 'guide') coachEl.hidden = true;
-  $('pAsk').textContent = S.mode === 'guide' ? 'Which fix keeps them? Pick one. No clock in practice.' : 'Pick a fix. Time slows while you choose.';
+  $('pAsk').textContent = L.bf ? 'One option undoes your change. The other does nothing.' : 'One fix works. One backfires and opens a new leak. One does nothing.';
   clearTimeout(hideTimer);
   if (S.panel) S.panel.el.classList.remove('on');
-  S.panel = L; S.ts = CFG.slow; stage.classList.add('slowmo'); L.el.classList.add('on');
-  $('pWhere').textContent = `Leak at ${ST[L.st].name}` + (L.bf ? ' · caused by a fix' : '');
+  S.panel = L; S.ts = SESSION.relaxed ? 0 : CFG.slow; stage.classList.add('slowmo'); L.el.classList.add('on');
+  $('pWhere').textContent = `Leak at ${ST[L.st].name}` + (L.bf ? ' · caused by your fix' : '') + (S.mode === 'play' ? (SESSION.relaxed ? ' · clock paused' : ' · slow motion') : ' · practice');
   $('pName').textContent = L.def.name; $('pQuote').textContent = '“' + L.def.quote + '”';
   pFb.textContent = ''; pFb.className = ''; pStamp.className = '';
   renderOpts();
@@ -609,12 +618,19 @@ function choose(i) {
   const L = S.panel; if (!L || (S.mode !== 'play' && S.mode !== 'guide')) return;
   const o = L.opts[i]; if (!o || o.used) return;
   if (o.k === 'right') { seal(L); return; }
-  o.used = true;
+  o.used = true; if (!L.bf && S.missed) S.missed.add(L.def.id);
   tape((o.k === 'bait' ? '✗ Backfired: ' : '– No effect: ') + o.t, o.k === 'bait');
-  if (o.k === 'bait') { S.stats.backfires++; Sound.backfire(); const added = backfire(L); pFb.textContent = added ? 'Backfired. That fix opened a new leak.' : 'Backfired. The leak got worse.'; pFb.className = 'bad'; stage.classList.remove('shake'); void stage.offsetWidth; stage.classList.add('shake'); }
-  else { S.stats.duds++; Sound.dud(); pFb.textContent = 'No effect. They’re still leaving.'; pFb.className = ''; }
-  if (S.mode === 'guide' && (o.k !== 'bait' || pFb.textContent.includes('new leak'))) { const w = WHY[L.bf ? 'bf' : L.def.id]; if (w && w[o.k]) pFb.textContent = w[o.k]; }
+  if (o.k === 'bait') { S.stats.backfires++; Sound.backfire(); const added = backfire(L); pFb.textContent = added ? 'Backfired. Your fix opened a new leak (dashed). Pick again, then undo it.' : 'Backfired. This leak got worse. Pick again.'; pFb.className = 'bad'; stage.classList.remove('shake'); void stage.offsetWidth; stage.classList.add('shake'); }
+  else { S.stats.duds++; Sound.dud(); spillNow(L, CFG.dudCost); pFb.textContent = `No effect. ${CFG.dudCost} shoppers left while you tried it. Pick again.`; pFb.className = 'bad'; }
+  if (S.mode === 'guide' && (o.k !== 'bait' || pFb.textContent.includes('new leak'))) { const w = WHY[L.bf ? 'bf' : L.def.id]; if (w && w[o.k]) pFb.textContent = w[o.k] + ' Pick again.'; }
   renderOpts();
+}
+function spillNow(L, n) {
+  for (let k = 0; k < n; k++) {
+    S.sh.push({ f: ST[L.st].f, v: 0, lane: 0, k: L.st, st: 1, a: -k * .15, drift: rr(-.35, .35), cause: L });
+    L.lost++; if (S.mode === 'play') { S.left++; S.lostBy[L.def.name] = (S.lostBy[L.def.name] || 0) + 1; }
+  }
+  L.lostEl.textContent = '−' + L.lost; Sound.drip();
 }
 function backfire(L) {
   if (leaksAt(L.st).length >= 2) { L.base = Math.min(.9, L.base + .12); L.max = Math.min(.95, L.max + .1); return false; }
@@ -662,7 +678,7 @@ function guide(n) {
   if (n === 3) { const L = addLeak(DEF.coupon, 0, null); showHint(L);
     coach('Practice 2 of 2', 'New leak at Cart. What would you do?', 'Careful: <b>some fixes make it worse</b>. Tap the leak.', null); }
   if (n === 5) { hideHint();
-    coach('Ready', 'You’ve got the job.', `A real shift lasts ${Math.floor(CFG.round / 60)}:${String(CFG.round % 60).padStart(2, '0')}. Leaks keep coming and grow the longer they stay open. Time slows while you choose. <b>Beat the average shop: about 30% of shoppers reach Paid.</b>`,
+    coach('Ready', 'You’ve got the job.', `A real shift lasts ${Math.floor(CFG.round / 60)}:${String(CFG.round % 60).padStart(2, '0')}. Leaks keep coming and grow the longer they stay open. ${SESSION.relaxed ? 'The clock pauses' : 'Time slows'} while you choose, but wrong fixes cost shoppers. <b>Beat the average shop: about 30% of shoppers reach Paid.</b>`,
       'Start the shift ▸', () => { SESSION.guided = true; startRound(); }); }
 }
 function guideNext() {
@@ -686,9 +702,9 @@ function toTitle() {
 }
 function startRound() {
   clearLeaks(); closePanel();
-  const rest = LEAKS.map(d => d.id).filter(id => id !== 'shipping' && id !== 'slow');
-  const pool = [...shuffle(rest.filter(id => !SESSION.found.has(id))), ...shuffle(rest.filter(id => SESSION.found.has(id)))].slice(0, CFG.pool);
-  Object.assign(S, { pool, mode: 'play', t: 0, rt: 0, ts: 1, paused: false, sh: [], acc: 0, paid: 0, left: 0, browse: 0, nextLeak: 1.8, deck: [], bf: false, first: false, lastSec: 99, seen: new Map(), lostBy: {}, res: null,
+  const rest = LEAKS.map(d => d.id).filter(id => id !== 'slow');
+  const pool = [...shuffle(rest.filter(id => !SESSION.found.has(id))), ...shuffle(rest.filter(id => SESSION.found.has(id)))];
+  Object.assign(S, { pool, missed: new Set(), mode: 'play', t: 0, rt: 0, ts: 1, paused: false, sh: [], acc: 0, paid: 0, left: 0, browse: 0, nextLeak: 1.8, deck: [], bf: false, first: false, lastSec: 99, seen: new Map(), lostBy: {}, res: null,
     stats: { opened: 0, sealed: 0, backfires: 0, duds: 0, fast: Infinity } });
   $('start').hidden = true; $('end').hidden = true; $('banner').classList.remove('go'); coachEl.hidden = true;
   fx.innerHTML = ''; lastHud = ''; tapeEl.innerHTML = '<b>Shift log</b>'; layout(); Sound.start();
@@ -701,7 +717,7 @@ function endRound() {
   const tot = S.paid + S.left, kept = tot ? Math.round(100 * S.paid / tot) : 0, g = grade(kept);
   const big = Object.entries(S.lostBy).sort((a, b) => b[1] - a[1])[0];
   S.res = { kept, tot, paid: S.paid, browse: S.browse, leaked: S.left - S.browse, grade: g[1], title: g[2], next: CFG.grades[CFG.grades.indexOf(g) - 1] || null, big,
-    opened: S.stats.opened, sealed: S.stats.sealed, backfires: S.stats.backfires, duds: S.stats.duds, fast: S.stats.fast, seen: [...S.seen.values()], found: 0, best: 0, n: 0 };
+    opened: S.stats.opened, sealed: S.stats.sealed, backfires: S.stats.backfires, duds: S.stats.duds, fast: S.stats.fast, seen: [...S.seen.values()], found: 0, best: 0, n: 0, relaxed: SESSION.relaxed };
   SESSION.rounds++; SESSION.best = Math.max(SESSION.best, kept);
   S.res.found = SESSION.found.size; S.res.best = SESSION.best; S.res.n = SESSION.rounds;
   setTimeout(() => receipt(S.res), SPEED > 1 ? 50 : 1200);
@@ -719,7 +735,7 @@ function receipt(r) {
   const rows = [
     `<h2>Seal the Sale</h2>`,
     `<p class="c">Checkout repair shop · receipt #${String(r.n).padStart(4, '0')}</p>`,
-    `<div class="row"><span>${dd} ${tt}</span><span>Shift ${Math.floor(CFG.round / 60)}:${String(CFG.round % 60).padStart(2, '0')}</span></div>`,
+    `<div class="row"><span>${dd} ${tt}</span><span>Shift ${Math.floor(CFG.round / 60)}:${String(CFG.round % 60).padStart(2, '0')}${r.relaxed ? ' · relaxed' : ''}</span></div>`,
     `<hr>`,
     `<div class="row"><span>Shoppers at checkout</span><b>${r.tot}</b></div>`,
     `<div class="row sub"><span>Just browsing*</span><b>${r.browse}</b></div>`,
@@ -756,6 +772,7 @@ leaksEl.addEventListener('click', e => { const b = e.target.closest('.leak'); if
 pOpts.addEventListener('click', e => { const b = e.target.closest('.opt'); if (b) choose(+b.dataset.i); });
 $('pX').addEventListener('click', closePanel);
 stage.addEventListener('pointerdown', e => { if (S.panel && !e.target.closest('.leak')) closePanel(); });
+for (const b of document.querySelectorAll('.rxBox')) b.addEventListener('change', () => { SESSION.relaxed = b.checked; for (const o of document.querySelectorAll('.rxBox')) o.checked = b.checked; });
 $('go').addEventListener('click', () => { Sound.init(); SESSION.guided ? startRound() : startGuide(); });
 $('again').addEventListener('click', () => { Sound.init(); startRound(); });
 $('resume').addEventListener('click', () => { $('pause').hidden = true; S.paused = false; last = performance.now(); });
@@ -781,15 +798,15 @@ function frame(now) {
 
 if (TEST) window.__seal = {
   S, SESSION, CFG, DEF, LEAKS, start: () => startRound(), guide: () => startGuide(), get GS() { return GS; }, open: L => openPanel(typeof L === 'object' ? L : S.leaks.find(x => x.uid === L)), choose, close: closePanel, step,
-  seed: v => { seed = v >>> 0; }, receipt: r => receipt(r), grade, addLeak, ST,
+  seed: v => { seed = v >>> 0; }, receipt: r => receipt(r), grade, addLeak, ST, relaxed: v => { SESSION.relaxed = !!v; },
   fast(bot) { startRound(); let n = 0; while (S.mode === 'play' && n < 100000) { bot(); step(1 / 60); n++; } return S.res; }
 };
 
 function boot(d) {
-  if (d && d.found) { SESSION.rounds = d.rounds | 0; SESSION.best = d.best | 0; d.found.forEach(x => SESSION.found.add(x)); SESSION.hinted = !!d.hinted; SESSION.guided = !!d.guided; }
+  if (d && d.found) { SESSION.rounds = d.rounds | 0; SESSION.best = d.best | 0; d.found.forEach(x => SESSION.found.add(x)); SESSION.hinted = !!d.hinted; SESSION.guided = !!d.guided; SESSION.relaxed = !!d.relaxed; for (const o of document.querySelectorAll('.rxBox')) o.checked = SESSION.relaxed; }
   layout(); toTitle(); requestAnimationFrame(t => { last = t; frame(t); });
 }
-window.claude?.hot?.snapshot?.(() => ({ rounds: SESSION.rounds, best: SESSION.best, found: [...SESSION.found], hinted: SESSION.hinted, guided: SESSION.guided }));
+window.claude?.hot?.snapshot?.(() => ({ rounds: SESSION.rounds, best: SESSION.best, found: [...SESSION.found], hinted: SESSION.hinted, guided: SESSION.guided, relaxed: SESSION.relaxed }));
 window.claude?.hot?.ready ? window.claude.hot.ready(boot) : boot(window.claude?.hot?.data ?? {});
 }
 </script>
