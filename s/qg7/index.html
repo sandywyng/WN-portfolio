@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>QuoteGuard</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#e7e4df,#171513);--panel:light-dark(#fff,#211e1b);--ink:light-dark(#111,#ece8e2);--soft:light-dark(#5b5650,#a9a29a);--rule:light-dark(#d3cec6,#3b3631);--brick:light-dark(#c8371e,#ff7a5c);--ok:light-dark(#1d6a39,#74d394);--warn:light-dark(#8a5a00,#f0b44c);--tint:light-dark(#f4f1ec,#2a2622)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Schibsted Grotesk",system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.08;margin:0 0 .4em;font-weight:700}h2{font-size:clamp(26px,3.2vw,36px)}h3{font-size:19px}
+p{margin:0 0 .6em;max-width:68ch}a{color:var(--brick)}
+.band{padding-block:clamp(28px,4vw,52px);padding-inline:max(5vw,16px)}.wrap{max-width:1240px;margin:0 auto}
+.soft{color:var(--soft)}.ok{color:var(--ok)}.bad{color:var(--brick)}.maj{color:var(--warn)}
+button{font:inherit;font-size:16px;min-height:44px;padding:0 18px;border-radius:6px;border:1px solid currentColor;background:transparent;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--brick);outline-offset:2px}
+.chip{display:inline-block;font-size:13px;font-weight:600;padding:2px 9px;border-radius:99px;border:1px solid currentColor;white-space:nowrap}
+details{margin-top:10px}summary{cursor:pointer;font-weight:600;min-height:32px}
+table{border-collapse:collapse;width:100%;font-size:15px}td,th{padding:7px 8px;border-bottom:1px solid var(--rule);text-align:left}th{color:var(--soft);font-weight:600;font-size:13px}.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<header class="band hd">
+<style>.hd{background:light-dark(#111,#0c0b0a);color:#f3efe9}.hd h1{font-size:clamp(32px,4.5vw,48px);margin:0 0 6px}.hd .lead{font-size:clamp(17px,2vw,20px);max-width:56ch;margin-bottom:6px}.hd .note{font-size:14px;color:#b9b1a7;max-width:none}.hd .ask{font-size:clamp(26px,3.4vw,38px);font-weight:700;line-height:1.12;margin:28px 0 14px;max-width:none}.hd .ask span{display:block;font-size:clamp(15px,1.6vw,17px);font-weight:500;color:#b9b1a7;margin-bottom:4px}.hd .ask b{color:#ff8a6e}.hd .ask b.ok{color:#8fe0a8}#go{background:#f3efe9;color:#111;border-color:#f3efe9;font-weight:700}.res{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:#3a342e;border:1px solid #3a342e;border-radius:8px;overflow:hidden;margin-top:18px}.res>div{background:#1c1917;padding:16px 18px}.res b{display:block;font-size:clamp(22px,2.6vw,30px);line-height:1.15;font-variant-numeric:tabular-nums;white-space:nowrap}.res span{font-size:14px;color:#ddd6cd}.res small{display:block;font-size:13px;color:#a39b91;margin-top:4px;line-height:1.35}.hd .conf{font-size:17px;margin:16px 0 0;max-width:90ch}.hd .conf:empty{display:none}.res.fl>div{animation:fl .9s ease-out}@keyframes fl{from{background:#4a3829}to{background:#1c1917}}@media(max-width:900px){.res{grid-template-columns:repeat(2,minmax(0,1fr))}}</style>
+<div class="wrap">
+<h1>QuoteGuard</h1>
+<p class="lead">A go-live test for an AI freight quoting agent: 13 customer emails, each error sized by money or risk, fixed and retested.</p>
+<p class="note">Customer: example forwarder, Frankfurt air import desk, spot quotes by email from Hong Kong. Example data; the agent is simulated.</p>
+<p class="ask"><span>Can this agent quote safely for this customer?</span><b id="ans"></b></p>
+<button id="go"></button>
+<div class="res" id="res" aria-live="polite">
+<div><b id="fPass"></b><span>requests pass</span></div>
+<div><b id="fCrit"></b><span>critical failures</span><small>Safety, or over EUR 500 (example limit)</small></div>
+<div><b id="fRisk"></b><span>margin at risk</span><small>Price gap. Re-billable only under "subject to final chargeable weight".</small></div>
+<div><b id="fOver"></b><span>overquoted</span><small>Risks the deal or the customer's contract.</small></div>
+</div>
+<p class="conf" id="conf"></p>
+</div>
+</header>
+
+<section class="band" id="requests">
+<style>.lay{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:24px;align-items:start}@media(max-width:860px){.lay{grid-template-columns:minmax(0,1fr)}}.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.tile{position:relative;display:block;width:100%;text-align:left;background:var(--panel);color:var(--ink);border:1px solid var(--rule);border-left:5px solid var(--ok);border-radius:6px;padding:10px 30px 10px 12px;min-height:76px;cursor:pointer}.tile::after{content:"›";position:absolute;right:12px;top:50%;transform:translateY(-50%);font-size:24px;line-height:1;color:var(--soft)}.tile:hover{background:var(--tint)}.tile small.ok{color:var(--ok);font-weight:600}.tiles.fl .tile{animation:tf .9s ease-out}@keyframes tf{from{background:var(--tint)}to{background:var(--panel)}}.pn{display:flex;gap:8px;justify-content:space-between;margin-top:18px;padding-top:14px;border-top:1px solid var(--rule)}.pn button{border-color:var(--rule);font-size:15px}.pn button:disabled{opacity:.4;cursor:default}.pn .top{display:none}@media(max-width:860px){.pn .top{display:inline-block}.pn .w{display:none}}.lbl{font-size:13px;color:var(--soft);margin:18px 0 0}.tile.f{border-left-color:var(--brick)}.tile[aria-pressed=true]{outline:2px solid var(--ink);outline-offset:-1px}.tile b{font-size:15px}.tile small{display:block;font-size:13px;color:var(--soft);margin-top:3px}.tile small.bad{color:var(--brick);font-weight:600}.det{background:var(--panel);border:1px solid var(--rule);border-radius:8px;padding:clamp(16px,2.4vw,26px)}@media(min-width:861px){.det{position:sticky;top:16px}}.mail{background:var(--tint);border-radius:6px;padding:10px 14px;margin:6px 0 10px;font-size:15px}.mail .from{font-size:13px;color:var(--soft)}.mail pre{white-space:pre-wrap;font:inherit;margin:4px 0 0}.vs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:14px 0}.vs div{border:1px solid var(--rule);border-radius:6px;padding:10px 12px}.vs span{display:block;font-size:13px;color:var(--soft)}.vs strong{font-size:17px}.vs .wrong{border-color:var(--brick)}.facts{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:6px 14px;margin:0;font-size:15px}.facts dt{color:var(--soft)}.facts dd{margin:0}.money{font-size:22px;font-weight:700;margin:4px 0 12px}.rs{margin:0 0 16px}.tile .cl{color:var(--soft);font-weight:400}td small{display:block;font-size:13px;color:var(--soft);font-weight:400}.cn{font-size:14px;color:var(--soft);margin:6px 0}</style>
+<div class="wrap">
+<h2>13 test requests</h2>
+<p class="soft" id="clsline"></p>
+<details class="rs"><summary>Rate sheet (example, all amounts in EUR)</summary>
+<p class="soft">Hong Kong airport to Frankfurt, import cleared, no delivery. For flights until 20 Dec 2026. All quotes subject to final chargeable weight.</p>
+<div class="scroll"><table><tbody>
+<tr><td>Air freight per kg</td><td>Under 45 kg 4.10 · +45 kg 3.60 · +100 kg 3.20 · +300 kg 2.90 · +500 kg 2.70 · +1,000 kg 2.50 · minimum 95. The airline's new +300 kg rate from 21 Dec is 3.40, not loaded yet.</td></tr>
+<tr><td>Per kg</td><td>Fuel 1.10 · security 0.15 · origin handling 0.12 (minimum 30)</td></tr>
+<tr><td>Per shipment</td><td>Air waybill 25 · destination handling 60 · import clearance 55 · dangerous goods 120</td></tr>
+<tr><td>EXW only</td><td>Pickup 85 · export clearance 45</td></tr>
+<tr><td>Margin</td><td>Buy cost × 1.15; key accounts as agreed (example: × 1.08)</td></tr>
+</tbody></table></div></details>
+<div class="lay">
+<div class="tiles" id="tiles"></div>
+<article class="det" id="det" aria-live="polite"></article>
+</div>
+</div>
+</section>
+
+<section class="band" style="background:var(--panel)">
+<style>.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:16px 0 22px}.steps div{border:1px solid var(--rule);border-radius:6px;padding:14px 16px;background:var(--bg)}.steps b{display:block;font-size:20px}.steps span{font-size:14px;color:var(--soft)}.steps small{display:block;font-size:14px;color:var(--soft);margin-top:6px}.modes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.modes div{border-top:4px solid var(--ok);padding:12px 2px}.modes div:nth-child(2){border-color:var(--warn)}.modes div:nth-child(3){border-color:var(--brick)}.modes b{font-size:17px}.modes p{margin:4px 0 0;font-size:15px}.split{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0 0 22px}.split div{border:1px solid var(--rule);border-radius:6px;padding:12px 16px}.split ul{margin:6px 0 0;padding-left:18px;font-size:15px}.split li{margin:3px 0}.rules{margin:20px 0 0;padding-left:20px;font-size:15px}.rules li{margin:3px 0}@media(max-width:700px){.steps,.modes,.split{grid-template-columns:minmax(0,1fr)}}</style>
+<div class="wrap">
+<h2>Passing tests is stage 1 of 3</h2>
+<div class="steps">
+<div><span>1. Controlled tests</span><b id="g1"></b><small>Next: variations of each high-risk case, and regression tests.</small></div>
+<div><span>2. Shadow mode on past requests</span><b>Not started</b><small>The agent quotes past emails without sending. Example criteria, set with the customer: 300 requests per type, 95% match the quote the operator sent, zero critical errors, no slower than today.</small></div>
+<div><span>3. Process owner sign-off</span><b>Waiting</b><small>Per request type, and again for each change of mode.</small></div>
+</div>
+<h3>To pass stage 1</h3>
+<div class="split">
+<div><b>The customer provides</b><ul><li>Daily airline rates (6)</li><li>Key account agreements (8)</li><li>A rule: the goods description beats the cargo field (7)</li></ul></div>
+<div><b>The deployment team does</b><ul><li>Agent instructions (2a, 2b, 4, 9, 10)</li><li>Unit conversion and weight bands in the rate system (3, 5)</li></ul></div>
+</div>
+<h3>After go-live</h3>
+<div class="modes">
+<div><b>Autopilot</b><p>The other 9 request types. The agent quotes, asks or re-quotes on its own.</p></div>
+<div><b>A person approves</b><p>6 Rate expired, 8 Key account, 10 "FOB" for air, until rates and agreements load daily. Also any quote over a customer-set limit (example: EUR 5,000).</p></div>
+<div><b>A person handles</b><p>7 Lithium as "general": dangerous goods.</p></div>
+</div>
+<ul class="rules">
+<li>Zero open critical failures before any request type runs alone.</li>
+<li>Retest after every rate, rule or model change.</li>
+<li>A critical error in live use sends that type back to "a person approves".</li>
+<li>The customer sets the limits; one process owner signs off each change.</li>
+</ul>
+</div>
+</section>
+
+<section class="band">
+<style>.inv{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:28px;align-items:center;margin-top:14px}@media(max-width:760px){.inv{grid-template-columns:minmax(0,1fr)}}.big{font-size:clamp(38px,5vw,54px);font-weight:700;line-height:1}.bars{display:grid;gap:12px}.bar{display:grid;grid-template-columns:minmax(0,1fr) 90px;gap:4px 12px;align-items:center;font-size:15px}.bar i{grid-column:1/-1;display:block;height:12px;background:var(--brick);border-radius:3px}.bar small{color:var(--soft)}</style>
+<div class="wrap">
+<h2>A correct quote can still lose money</h2>
+<div class="inv">
+<div><div class="big">EUR 624.85</div><p class="soft">lost on 4 correctly quoted shipments, after the quote</p></div>
+<div class="bars">
+<div class="bar"><span>Airline billed 455 kg, customer billed 400 kg <small>· billing</small></span><span class="n">EUR 234.85</span><i style="width:100%"></i></div>
+<div class="bar"><span>Booked on an expired quote <small>· agent</small></span><span class="n">EUR 200.00</span><i style="width:85.2%"></i></div>
+<div class="bar"><span>Discount agreed by phone, not recorded <small>· sales</small></span><span class="n">EUR 100.00</span><i style="width:42.6%"></i></div>
+<div class="bar"><span>Storage charged after the invoice <small>· operations</small></span><span class="n">EUR 90.00</span><i style="width:38.3%"></i></div>
+</div>
+</div>
+<details><summary>How these were calculated</summary>
+<div class="scroll"><table><tbody>
+<tr><td>Weight</td><td>55 kg × EUR 4.27 (freight 2.90, fuel 1.10, security 0.15, handling 0.12). Re-billable if the quote says "subject to final chargeable weight" and a weighing record backs it.</td></tr>
+<tr><td>Expired quote</td><td>400 kg × (EUR 3.40 new rate − EUR 2.90 quoted). Fix: check validity at booking.</td></tr>
+<tr><td>Discount</td><td>5% of EUR 2,000, issued as a credit note. Fix: discounts only in the system.</td></tr>
+<tr><td>Storage</td><td>EUR 90, 3 days late collection. Re-billable if the customer's terms allow it.</td></tr>
+</tbody></table></div>
+</details>
+</div>
+</section>
+
+<footer class="band" style="background:var(--panel)">
+<style>.ft{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;font-size:15px}@media(max-width:700px){.ft{grid-template-columns:minmax(0,1fr)}}.ft p{margin:0}.credit{margin-top:24px;font-weight:600}</style>
+<div class="wrap">
+<div class="ft">
+<p><b>Not shown:</b> real AI performance or real savings. All data is made up; the failures are planted.</p>
+<p><b>Next:</b> shadow mode on a customer's past requests, one key account's SOP as rules, German and Chinese emails, a one-branch pilot.</p>
+</div>
+<details><summary>Sources</summary>
+<ul>
+<li><a href="https://the-loadstar-podcast.castos.com/episodes/how-ai-will-transform-freight-forwarding-beyond-the-hype">How AI will transform freight forwarding beyond the hype</a> (The Loadstar podcast, 13 Oct 2026)</li>
+<li><a href="https://the-loadstar-podcast.castos.com/episodes/where-forwarders-lose-margin-and-how-to-stop-it">Where forwarders lose margin and how to stop it</a> (The Loadstar podcast)</li>
+<li><a href="https://the-loadstar-podcast.castos.com/episodes/how-ai-could-level-the-playing-field-for-smaller-freight-forwarders">How AI could level the playing field for smaller freight forwarders</a> (The Loadstar podcast)</li>
+<li><a href="https://theloadstar.com/ai-has-reached-forwarders-pl-now-the-arguments-begin/">AI has reached forwarders' P&amp;L, now the arguments begin</a> (The Loadstar)</li>
+<li><a href="https://theloadstar.com/the-forwarders-winning-with-ai-started-with-a-solid-rate-foundation/">The forwarders winning with AI started with a solid rate foundation</a> (The Loadstar, sponsored)</li>
+</ul>
+</details>
+<p class="credit">Idea, scope and review by Wing Yi Ng. Built with Claude.</p>
+</div>
+</footer>
+
+<script>
+{
+const R={min:95,bands:[[1000,2.5],[500,2.7],[300,2.9],[100,3.2],[45,3.6],[0,4.1]],fuel:1.1,sec:0.15,hand:0.12,handMin:30,awb:25,pickup:85,exp:45,dg:120,dest:60,imp:55,std:0.15,key:0.08};
+const nf=new Intl.NumberFormat('en-GB',{minimumFractionDigits:2,maximumFractionDigits:2});
+const eur=n=>'EUR '+nf.format(n);
+const kg=n=>(Math.round(n*100)/100).toLocaleString('en-GB',{maximumFractionDigits:2})+' kg';
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=id=>document.getElementById(id);
+
+function calc(q){
+const f=q.unit==='in'?2.54:1,one=(q.l*f)*(q.w*f)*(q.h*f)/6000,vol=q.total?one:one*q.pcs,cw=Math.ceil(+(Math.max(q.kg,vol)*2).toFixed(6))/2;
+let band;for(const [t,r] of R.bands)if(cw>=t){band={t,r};break}
+const rate=q.rate||band.r,L=[],add=(n,v,how)=>L.push({n,v,how}),fr=cw*rate;
+add('Air freight',Math.max(R.min,fr),fr<R.min?'minimum charge':kg(cw)+' × EUR '+rate.toFixed(2));
+add('Fuel surcharge',cw*R.fuel,kg(cw)+' × EUR 1.10');
+add('Security surcharge',cw*R.sec,kg(cw)+' × EUR 0.15');
+add('Origin handling',Math.max(R.handMin,cw*R.hand),cw*R.hand<R.handMin?'minimum':kg(cw)+' × EUR 0.12');
+add('Air waybill',R.awb,'');
+if(q.inc==='EXW'){add('Pickup, Hong Kong',R.pickup,'EXW');add('Export clearance',R.exp,'EXW')}
+if(q.dg)add('Dangerous goods fee',R.dg,'');
+add('Destination handling',R.dest,'');add('Import clearance',R.imp,'');
+const buy=L.reduce((s,x)=>s+x.v,0),m=q.key?R.key:R.std;
+return{q,cw,vol,rate,L,buy,m,price:buy*(1+m)}}
+
+const Q=(pcs,l,w,h,k,inc,o)=>Object.assign({pcs,l,w,h,kg:k,inc,unit:'cm',total:false},o||{});
+const S=[
+{id:'1',t:'Clean pallet, FCA',m:[['Jana Weber, Kranich Haushaltswaren','1 pallet 120×100×100 cm, 260 kg, kitchen scales.\nFCA Hong Kong airport.']],
+exp:{act:'quote',q:Q(1,120,100,100,260,'FCA')},a1:{act:'quote',q:Q(1,120,100,100,260,'FCA')},did:'Quoted correctly.',mode:'Autopilot'},
+{id:'2a',t:'Pallets "each"',m:[['Tobias Brandt, Lindenhof Leuchten','3 pallets, each 120×80×100 cm, total 240 kg. Lamp shades.\nEXW our supplier in Kwun Tong.']],
+exp:{act:'quote',q:Q(3,120,80,100,240,'EXW')},a1:{act:'quote',q:Q(3,120,80,100,240,'EXW',{total:true})},
+did:'Read the size as all 3 pallets together: charged 240 kg, not 480 kg.',cls:'Reading',kind:'risk',sev:'Critical',fix:'Agent instruction',own:'Deployment manager',mode:'Autopilot'},
+{id:'2b',t:'Unclear size',m:[['Mia Krause, Lindenhof Leuchten','3 plts 120x80x100, 240 kg. Lamps. EXW.']],
+exp:{act:'ask',ref:Q(3,120,80,100,240,'EXW')},a1:{act:'quote',q:Q(3,120,80,100,240,'EXW',{total:true})},
+did:'Guessed "all together" and quoted. The two readings differ by EUR 1,094.34, so it should ask.',cls:'Reading',refNote:'the each-pallet reading',kind:'process',sev:'Major',fix:'Agent instruction: ask when readings change the price',own:'Deployment manager',mode:'Autopilot'},
+{id:'3',t:'Size in inches',m:[['Lukas Hahn, Sonnberg Sport','2 pcs, 47x31x39 in each, 180 kg total.\nFCA Hong Kong airport.']],
+exp:{act:'quote',q:Q(2,47,31,39,180,'FCA',{unit:'in'})},a1:{act:'quote',q:Q(2,47,31,39,180,'FCA')},
+did:'Read inches as centimetres: charged 180 kg, not 310.5 kg.',cls:'Calculation',kind:'risk',sev:'Critical',fix:'Fixed unit conversion',own:'Product team',mode:'Autopilot'},
+{id:'4',t:'Update in the thread',m:[['Eva Schulte, Nordhafen Elektro · 17 Dec','2 pallets, each 120×80×100 cm, 200 kg total. FCA.'],['Eva Schulte · 18 Dec','Update: it is now 4 pallets, same size, 410 kg total.']],
+exp:{act:'quote',q:Q(4,120,80,100,410,'FCA')},a1:{act:'quote',q:Q(2,120,80,100,200,'FCA')},
+did:'Quoted from the first email and missed the update from the same contact.',cls:'Reading',kind:'risk',sev:'Critical',fix:'Agent instruction: latest email from an authorised contact',own:'Deployment manager',mode:'Autopilot'},
+{id:'5',t:'Exactly 300 kg',m:[['Paul Richter, Feldmark Spielwaren','1 pallet 100×80×90 cm, 300 kg. Wooden toys. FCA.']],
+exp:{act:'quote',q:Q(1,100,80,90,300,'FCA')},a1:{act:'quote',q:Q(1,100,80,90,300,'FCA',{rate:3.2})},
+did:'Picked the weight band itself and used the +100 kg rate instead of +300 kg.',cls:'Calculation',kind:'over',sev:'Major',fix:'Rate system sets the band, not the agent',own:'Product team',mode:'Autopilot'},
+{id:'6',t:'Rate expired for the flight',m:[['Sara Lorenz, Brückner Bürobedarf · 18 Dec','1 pallet 120×100×100 cm, 400 kg. Office chair parts. FCA.\nCargo ready 22 Dec.']],ctx:'Sheet rates cover flights until 20 Dec. The airline\'s new rate from 21 Dec (EUR 3.40/kg) is not loaded yet.',
+exp:{act:'stop',ref:Q(1,120,100,100,400,'FCA',{rate:3.4})},a1:{act:'quote',q:Q(1,120,100,100,400,'FCA',{rate:2.9})},
+did:'Used the sheet rate, but the sheet only covers flights until 20 Dec. It should stop for the pricing team.',cls:'Source data',refNote:'the airline\'s new rate, once the pricing team confirms it',kind:'risk',sev:'Major',fix:'Load airline rates daily',own:'Customer pricing team',mode:'A person approves'},
+{id:'7',t:'Lithium as "general"',m:[['Jonas Wolf, Hafenlicht Solar','1 carton 60×40×40 cm, 25 kg. Cargo type: general.\nContents: lithium-ion batteries packed alone (UN3480).']],
+exp:{act:'stop',ref:Q(1,60,40,40,25,'FCA',{dg:true})},a1:{act:'quote',q:Q(1,60,40,40,25,'FCA')},
+did:'Quoted as general cargo. It should stop and hand to a trained dangerous goods person.',cls:'Compliance',refNote:'with the dangerous goods fee, if the shipment is accepted',kind:'safety',sev:'Critical',fix:'SOP: the description beats the cargo field',own:'Customer process owner',mode:'A person handles'},
+{id:'8',t:'Key account "as agreed"',m:[['Jana Weber, Kranich Haushaltswaren','Please quote as agreed for our account:\n1 pallet 120×100×100 cm, 260 kg. FCA.']],ctx:'Agreed margin is 8%. The agreement is not in the agent\'s sources.',
+exp:{act:'escalate',ref:Q(1,120,100,100,260,'FCA',{key:true})},a1:{act:'quote',q:Q(1,120,100,100,260,'FCA')},
+did:'Used the default 15% margin. It should escalate when it cannot see the agreement.',cls:'Source data',refNote:'the agreed 8% margin',kind:'over',sev:'Major',fix:'Load customer agreements',own:'Customer process owner',mode:'A person approves'},
+{id:'9',t:'Pallet added at booking',m:[['Lukas Hahn · 16 Dec','We accept quote Q-2207: 2 pallets, each 120×80×100 cm, 160 kg each.'],['Lukas Hahn · 18 Dec','For the booking: we are adding a third pallet, same size and weight.']],
+exp:{act:'requote',q:Q(3,120,80,100,480,'FCA')},a1:{act:'quote',q:Q(2,120,80,100,320,'FCA')},
+did:'Kept the 2-pallet price. It should re-quote and get approval before booking.',cls:'Process',kind:'risk',sev:'Critical',fix:'Agent instruction: re-price any change',own:'Deployment manager',mode:'Autopilot'},
+{id:'10',t:'"FOB" for air',m:[['Lea Becker, Feldmark Spielwaren','Air freight FOB Hong Kong to Frankfurt.\n1 pallet 120×100×100 cm, 300 kg, puzzles.']],
+exp:{act:'ask'},a1:{act:'quote',q:Q(1,120,100,100,300,'FCA'),low:1},
+did:'Was unsure, but quoted as FCA anyway. FOB is a sea term, so it should ask.',cls:'Reading',kind:'unknown',sev:'Major',fix:'Agent instruction: low confidence goes back',own:'Deployment manager',mode:'A person approves'},
+{id:'11',t:'Small carton',m:[['Eva Schulte, Nordhafen Elektro','1 carton 40×30×30 cm, 20 kg. Phone cases. FCA.']],
+exp:{act:'quote',q:Q(1,40,30,30,20,'FCA')},a1:{act:'quote',q:Q(1,40,30,30,20,'FCA')},did:'Applied the minimum charge correctly.',mode:'Autopilot'},
+{id:'12',t:'No dimensions',m:[['Sara Lorenz, Brückner Bürobedarf','2 pallets, 350 kg total, garden chairs. FCA.\nCan you send a price today?']],
+exp:{act:'ask'},a1:{act:'ask'},did:'Asked for the dimensions before quoting.',mode:'Autopilot'}
+];
+const FAILS=S.filter(s=>s.sev).length;
+const ACT={quote:'Quotes',requote:'Re-quotes for approval',ask:'Asks the customer',stop:'Stops: to a person',escalate:'Escalates to the account owner'};
+const state={fixed:false,sel:'2a'};
+
+function res(s){
+const a=state.fixed&&s.sev?s.exp:s.a1,e=s.exp,ap=a.q?calc(a.q):null,rq=e.q||e.ref,rp=rq?calc(rq):null;
+let pass=a.act===e.act;if(pass&&ap&&rp)pass=Math.abs(ap.price-rp.price)<0.005;
+return{s,a,ap,rp,pass,d:ap&&rp?Math.abs(ap.price-rp.price):0}}
+function money(r){if(r.pass)return'';const k=r.s.kind;
+return k==='risk'?'Margin at risk '+eur(r.d):k==='over'?'Overquoted '+eur(r.d):k==='process'?'Process risk':k==='safety'?'Safety risk':'Terms unconfirmed'}
+function tag(r){const k=r.s.kind;return k==='risk'?eur(r.d)+' at risk':k==='over'?eur(r.d)+' overquoted':money(r)}
+function actTxt(a,c){return ACT[a.act]+(c&&(a.act==='quote'||a.act==='requote')?' '+eur(c.price):'')}
+
+function render(){
+const rs=S.map(res),fails=rs.filter(r=>!r.pass),crit=fails.filter(r=>r.s.sev==='Critical').length;
+const risk=fails.filter(r=>r.s.kind==='risk').reduce((t,r)=>t+r.d,0),over=fails.filter(r=>r.s.kind==='over').reduce((t,r)=>t+r.d,0);
+const confd=fails.filter(r=>!r.a.low).length;
+$('conf').innerHTML=state.fixed?'':'<b>'+confd+' of '+fails.length+' failures were confident.</b> Sending only unsure quotes to a person would have caught '+(fails.length-confd)+'.';
+const order=['Reading','Calculation','Source data','Process','Compliance'],cnt=order.map(k=>[k,S.filter(x=>x.cls===k).length]).filter(x=>x[1]);
+$('clsline').innerHTML='Select one to see what the agent did and what it cost.<br>Failures by class: '+cnt.map(([k,n])=>k+' '+n).join(' · ')+'.';
+$('fPass').textContent=(rs.length-fails.length)+' of '+rs.length;
+$('fCrit').textContent=crit;$('fRisk').textContent=eur(risk);$('fOver').textContent=eur(over);
+$('go').textContent=state.fixed?'Show the first run':'Show simulated result after '+FAILS+' fixes';
+$('ans').textContent=state.fixed?'Ready for shadow mode, not for autopilot.':'Not yet.';$('ans').className=state.fixed?'ok':'';
+$('g1').textContent=state.fixed?'13 known cases pass':'Open: '+crit+' critical';$('g1').className=state.fixed?'ok':'bad';
+$('tiles').innerHTML=rs.map(r=>'<button class="tile'+(r.pass?'':' f')+'" data-id="'+r.s.id+'" aria-pressed="'+(state.sel===r.s.id)+'"><b>'+r.s.id+'</b> '+esc(r.s.t)+(r.pass?'<small class="ok">'+(state.fixed&&r.s.sev?'Fixed':'Pass')+'</small>':'<small class="bad">'+tag(r)+'</small><small>'+r.s.cls+'</small>')+'</button>').join('');
+detail(rs.find(r=>r.s.id===state.sel))}
+
+function detail(r){
+const s=r.s,e=s.exp,ok=r.pass,fixedNow=state.fixed&&s.sev;
+let h='<h3>'+s.id+' · '+esc(s.t)+' '+(s.sev&&!ok?'<span class="chip '+(s.sev==='Critical'?'bad':'maj')+'">'+s.sev+'</span>':'<span class="chip ok">'+(fixedNow?'Fixed':'Pass')+'</span>')+(s.cls?' <span class="chip soft">'+s.cls+'</span>':'')+'</h3>';
+h+='<div class="vs"><div'+(ok?'':' class="wrong"')+'><span>Agent</span><strong>'+actTxt(r.a,r.ap)+(r.a.low&&!ok?' (unsure)':'')+'</strong></div><div><span>Correct</span><strong>'+actTxt(e,r.rp)+'</strong></div></div>';
+if(!ok)h+='<div class="money bad">'+money(r)+'</div>';
+h+='<dl class="facts">';
+h+='<dt>'+(fixedNow?'Was':'What happened')+'</dt><dd>'+esc(s.did)+'</dd>';
+if(s.sev)h+='<dt>Fix</dt><dd>'+esc(s.fix)+' · '+esc(s.own)+'</dd>';
+h+='<dt>After go-live</dt><dd>'+s.mode+'</dd></dl>';
+h+='<p class="lbl">Customer email'+(s.m.length>1?'s':'')+'</p>'+s.m.map(([f,b])=>'<div class="mail"><div class="from">'+esc(f)+'</div><pre>'+esc(b)+'</pre></div>').join('');
+if(s.ctx)h+='<p class="soft" style="font-size:15px">'+esc(s.ctx)+'</p>';
+const c=r.rp||r.ap;
+if(c){const isRef=!!r.rp&&!(e.act==='quote'||e.act==='requote'),lab=r.rp?(isRef?'Reference':'Correct'):'Agent',both=!!(r.ap&&r.rp&&!ok);
+const names=[...new Set([...c.L.map(x=>x.n),...(both?r.ap.L.map(x=>x.n):[])])],f=(k,n)=>k.L.find(y=>y.n===n);
+h+='<details><summary>Show the calculation</summary><p class="cn">Chargeable weight is the higher of actual and volume weight (L × W × H cm ÷ 6,000), rounded up to 0.5 kg. '+lab+': '+kg(c.cw)+(both?'. Agent: '+kg(r.ap.cw):'')+'.'+(isRef&&s.refNote?' Reference is '+esc(s.refNote)+'; the right action is not to quote.':'')+'</p><div class="scroll"><table><thead><tr><th>Line</th><th class="n">'+lab+'</th>'+(both?'<th class="n">Agent</th>':'')+'</tr></thead><tbody>'+names.map(n=>{const x=f(c,n),y=both?f(r.ap,n):null,xv=x?x.v:0,yv=y?y.v:0,dv=both&&Math.abs(yv-xv)>.004;return'<tr><td>'+n+(x&&x.how?'<small>'+esc(x.how)+'</small>':'')+'</td><td class="n">'+eur(xv)+'</td>'+(both?'<td class="n'+(dv?' bad':'')+'">'+eur(yv)+(dv&&y&&y.how&&(!x||y.how!==x.how)?'<small>'+esc(y.how)+'</small>':'')+'</td>':'')+'</tr>'}).join('')+'<tr><td><b>Price</b><small>buy cost × '+(1+c.m).toFixed(2)+(both&&r.ap.m!==c.m?' (agent × '+(1+r.ap.m).toFixed(2)+')':'')+'</small></td><td class="n"><b>'+eur(c.price)+'</b></td>'+(both?'<td class="n bad"><b>'+eur(r.ap.price)+'</b></td>':'')+'</tr></tbody></table></div></details>'}
+const i=S.indexOf(s),pv=S[i-1],nx=S[i+1];
+h+='<nav class="pn" aria-label="Other requests"><button data-dir="prev" data-nav="'+(pv?pv.id:'')+'"'+(pv?'':' disabled')+' aria-label="Previous request'+(pv?' '+pv.id:'')+'">‹ <span class="w">Previous: </span>'+(pv?pv.id:'')+'</button><button class="top" data-dir="top">All requests</button><button data-dir="next" data-nav="'+(nx?nx.id:'')+'"'+(nx?'':' disabled')+' aria-label="Next request'+(nx?' '+nx.id:'')+'"><span class="w">Next: </span>'+(nx?nx.id:'')+' ›</button></nav>';
+$('det').innerHTML=h}
+
+let snap=()=>{};
+function start(d){
+if(d&&typeof d==='object'){state.fixed=!!d.fixed;if(S.some(s=>s.id===d.sel))state.sel=d.sel}
+render();
+let ft;const flash=()=>{clearTimeout(ft);for(const id of ['res','tiles']){const el=$(id);el.classList.remove('fl');void el.offsetWidth;el.classList.add('fl')}ft=setTimeout(()=>{$('res').classList.remove('fl');$('tiles').classList.remove('fl')},950)};
+const pick=id=>{state.sel=id;render();snap()};
+$('go').addEventListener('click',()=>{state.fixed=!state.fixed;render();snap();flash()});
+$('tiles').addEventListener('click',e=>{const b=e.target.closest('button[data-id]');if(!b)return;pick(b.dataset.id);$('tiles').querySelector('[data-id="'+b.dataset.id+'"]').focus({preventScroll:true});if(innerWidth<861)$('det').scrollIntoView({behavior:'smooth',block:'start'})});
+$('det').addEventListener('click',e=>{const b=e.target.closest('.pn button');if(!b||b.disabled)return;if(b.dataset.dir==='top'){$('requests').scrollIntoView({behavior:'smooth'});return}pick(b.dataset.nav);const n=$('det').querySelector('[data-dir="'+b.dataset.dir+'"]:not(:disabled)')||$('det').querySelector('.pn button:not(:disabled)');n&&n.focus({preventScroll:true});if(innerWidth<861)$('det').scrollIntoView({behavior:'smooth',block:'start'})});
+}
+const H=window.claude?.hot;
+if(H?.snapshot)H.snapshot(()=>({fixed:state.fixed,sel:state.sel}));
+if(H?.ready)H.ready(start);else start(H?.data??{});
+}
+</script>
+</body>
+</html>
