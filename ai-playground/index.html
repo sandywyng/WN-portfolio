@@ -45,6 +45,7 @@ h1{font:400 clamp(40px,6vw,64px)/1.08 Georgia,'Times New Roman',serif;letter-spa
 .item-visual img{display:block;width:100%;height:100%;min-height:100%;aspect-ratio:1/1;object-fit:cover;object-position:center;transition:opacity .2s}
 .item-visual:hover img{opacity:.85}
 .item-visual.is-light{background:#F5F4EF}.item-visual.is-light img{object-fit:contain}
+.item-visual.is-green{background:#00a862}.item-visual.is-green img{object-fit:contain}
 .item-body{padding:30px}
 .tags{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
 .tag{font-size:12px;letter-spacing:.8px;text-transform:uppercase;border:1px solid var(--line);border-radius:999px;padding:3px 10px;color:var(--muted)}
@@ -105,6 +106,20 @@ footer{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;paddin
 <div><dt>AI's part</dt><dd>Claude generated the code, created the 3D scene, supported the research, and produced the initial text drafts.</dd></div>
 </dl>
 <a class="button" href="payments/" target="_blank" rel="noopener" aria-label="Learn: What happens when you pay (opens in a new tab)">Learn</a>
+</div>
+</article>
+<article class="item">
+<a class="item-visual is-green" href="what-the-bot-sees/" target="_blank" rel="noopener" aria-label="Try What the bot sees (opens in a new tab)"><img src="what-the-bot-sees/card-square.jpg" width="1000" height="1000" alt="What the bot sees: a made-up mug’s price, stock and reviews side by side, with gaps highlighted and three fixes listed." loading="lazy"></a>
+<div class="item-body">
+<div class="tags"><span class="tag">Web tool</span><span class="tag">AI search</span></div>
+<h2>What the bot sees</h2>
+<p>Check one product page three ways: as a shopper sees it, as a crawler without JavaScript gets it, and as its product data describes it. It names the 1 to 3 gaps most worth fixing, with a fix for Shopify and WooCommerce. Nothing leaves your browser.</p>
+<dl class="notes">
+<div><dt>Why I made it</dt><dd>I work on Shopify and WooCommerce shops, and shoppers can now find products through AI search and shopping assistants. Those tools don’t always see a product page the way a shopper does; some don’t run JavaScript at all. I wanted a quick way to check one page and see which gaps are worth fixing.</dd></div>
+<div><dt>My part</dt><dd>Wrote the brief and its rules: every claim needs a source, no score, nothing leaves the browser. Tested it on real shop pages on my own devices, checked sources and pushed back where a claim went further than its source, and reviewed the interface against NN/g guidelines.</dd></div>
+<div><dt>AI's part</dt><dd>Claude researched and rechecked the 45 sources, generated the code and the three made-up sample shops, ran automated tests at phone and laptop sizes, and drafted the text.</dd></div>
+</dl>
+<a class="button" href="what-the-bot-sees/" target="_blank" rel="noopener" aria-label="Try What the bot sees (opens in a new tab)">Try it</a>
 </div>
 </article>
 <p class="more">More projects will follow.</p>
