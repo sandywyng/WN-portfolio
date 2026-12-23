@@ -23,7 +23,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..100,600..900&family=IBM+Plex+Mono:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#F5F4EF,#161513);--ink:light-dark(#1A1917,#EDEAE2);--ink2:light-dark(#6E6A62,#A39E94);--red:light-dark(#EC3320,#FF5B45);--card:light-dark(#FFFFFF,#22201D);--dot:light-dark(rgba(26,25,23,.10),rgba(237,234,226,.08));--mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;--disp:"Archivo","Arial Narrow",Impact,sans-serif}
+:root{color-scheme:light dark;--bg:light-dark(#F5F4EF,#161513);--ink:light-dark(#1A1917,#EDEAE2);--ink2:light-dark(#6E6A62,#A39E94);--red:light-dark(#DD2C1A,#FF5B45);--onred:light-dark(#FFFFFF,#161513);--card:light-dark(#FFFFFF,#22201D);--dot:light-dark(rgba(26,25,23,.10),rgba(237,234,226,.08));--mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;--disp:"Archivo","Arial Narrow",Impact,sans-serif}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0;margin:0;padding:0}
 html,body{height:100%}
@@ -77,13 +77,13 @@ button:focus-visible{outline:3px solid var(--red);outline-offset:3px}
 .v .st{flex-direction:column;gap:4px;padding:7px 6px;text-align:center}
 .lk{position:absolute;z-index:1}
 .leak{display:flex;align-items:center;gap:8px;width:100%;height:var(--th,50px);padding:0 10px 0 8px;background:var(--card);border:2px solid var(--red);box-shadow:3px 3px 0 var(--red);text-align:left;font:600 13px/1.15 var(--mono);animation:throb 1.2s ease-in-out infinite}
-.leak .bang{flex:none;display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--red);color:#fff;font:900 16px/1 var(--disp)}
+.leak .bang{flex:none;display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--red);color:var(--onred);font:900 16px/1 var(--disp)}
 .leak .nm{flex:1;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
 .leak .lost{flex:none;color:var(--red);font-weight:700;font-variant-numeric:tabular-nums}
 .lk.hot .leak{animation-duration:.6s}
 .lk.bf .leak{border-style:dashed}
 .lk.on{z-index:3}
-.lk.on .leak{background:var(--red);color:#fff;animation:none}.lk.on .bang{background:#fff;color:var(--red)}.lk.on .lost{color:#fff}
+.lk.on .leak{background:var(--red);color:var(--onred);animation:none}.lk.on .bang{background:#fff;color:var(--red)}.lk.on .lost{color:var(--onred)}
 .lk.demo{pointer-events:none}
 .lk.gone{pointer-events:none;animation:gone .35s forwards}
 .lk.closed .leak{animation:none;opacity:.6}
@@ -184,12 +184,12 @@ button:focus-visible{outline:3px solid var(--red);outline-offset:3px}
 .rules li{display:grid;grid-template-columns:22px minmax(0,1fr);gap:10px;align-items:start}
 .rules i{display:grid;place-items:center;width:22px;height:22px;margin-top:-1px;font:900 14px/1 var(--disp);font-style:normal}
 .rules .d::before{content:"";width:12px;height:12px;border-radius:50%;background:var(--ink)}
-.rules .b{border-radius:50%;background:var(--red);color:#fff}
+.rules .b{border-radius:50%;background:var(--red);color:var(--onred)}
 .rules .k{border:2px solid var(--ink)}
 .rules .x{color:var(--red);font-size:18px}
 .legend span{display:flex;align-items:center;gap:7px}
 .legend .d{width:12px;height:12px;border-radius:50%;background:var(--ink)}
-.legend .b{display:grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--red);color:#fff;font:900 14px/1 var(--disp)}
+.legend .b{display:grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--red);color:var(--onred);font:900 14px/1 var(--disp)}
 .legend .p{padding:3px 6px;background:var(--ink);color:var(--bg);font-weight:700}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:56px;padding:0 28px;background:var(--ink);color:var(--bg);font:700 17px var(--mono);border:2px solid var(--ink);box-shadow:4px 4px 0 var(--red);transition:transform .1s,box-shadow .1s}
 .btn:hover{transform:translate(-1px,-1px);box-shadow:6px 6px 0 var(--red)}
@@ -360,7 +360,7 @@ const SESSION = { rounds: 0, best: 0, found: new Set(), hinted: false, guided: f
 const S = { mode: 'title', t: 0, rt: 0, ts: 1, paused: false, sh: [], leaks: [], acc: 0, paid: 0, left: 0, browse: 0, nextLeak: 2, deck: [], bf: false, first: false, panel: null, lastSec: 99, stats: {}, seen: new Map(), lostBy: {}, res: null };
 let UID = 0;
 const G = { k: 1, W: 0, H: 0, dpr: 1, horiz: true, x0: 0, y0: 0, len: 1, nx: 0, ny: 1, tx: 1, ty: 0, half: 13, tagW: 190, tagH: 50 };
-const COL = { ink: '#1A1917', ink2: '#6E6A62', red: '#EC3320', card: '#FFFFFF' };
+const COL = { ink: '#1A1917', ink2: '#6E6A62', red: '#DD2C1A', card: '#FFFFFF' };
 const readCols = () => { COL.ink = getComputedStyle($('cInk')).color; COL.ink2 = getComputedStyle($('cInk2')).color; COL.red = getComputedStyle($('cRed')).color; COL.card = getComputedStyle($('cCard')).color; };
 const at = (s, o) => ({ x: G.x0 + G.tx * s + G.nx * o, y: G.y0 + G.ty * s + G.ny * o });
 

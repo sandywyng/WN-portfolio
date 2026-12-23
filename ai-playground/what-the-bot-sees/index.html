@@ -25,7 +25,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#07130d);--ink:light-dark(#0b0b10,#e9f4ee);--soft:light-dark(#4a4f57,#a9bdb2);--line:light-dark(#dfe5e1,#1d3328);--mist:light-dark(#eafaf2,#0d2419);--green:#00a862;--band:light-dark(#00a862,#0f7a4b);--onband:light-dark(#0b0b10,#f1fff8);--gap:light-dark(#d9480f,#ff8a4c);--gapbg:light-dark(#fff1e8,#3a1d0e);--card:light-dark(#ffffff,#0b1d14)}
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#07130d);--ink:light-dark(#0b0b10,#e9f4ee);--soft:light-dark(#4a4f57,#a9bdb2);--line:light-dark(#dfe5e1,#1d3328);--mist:light-dark(#eafaf2,#0d2419);--green:#00a862;--band:light-dark(#00a862,#0f7a4b);--onband:light-dark(#0b0b10,#f1fff8);--gap:light-dark(#c2410b,#ff8a4c);--ongap:light-dark(#ffffff,#07130d);--gapbg:light-dark(#fff1e8,#3a1d0e);--card:light-dark(#ffffff,#0b1d14)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:16px}
@@ -299,7 +299,7 @@ h2.sbs{margin-top:8px}
 .check.fix{border-color:var(--gap)}
 .check .meta{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 6px;font-size:14px}
 .prio{border-radius:20px;padding:2px 10px;font-weight:700;font-size:13px}
-.prio.first{background:var(--gap);color:#fff}.prio.soon{background:var(--gapbg);color:var(--ink);border:1px solid var(--gap)}.prio.later{background:var(--mist);color:var(--ink)}
+.prio.first{background:var(--gap);color:var(--ongap)}.prio.soon{background:var(--gapbg);color:var(--ink);border:1px solid var(--gap)}.prio.later{background:var(--mist);color:var(--ink)}
 .who{color:var(--soft)}
 .check h3{font-size:20px;margin:4px 0 6px}
 .check .n{font:700 15px "Space Grotesk",sans-serif;color:var(--gap);margin-right:8px}
@@ -332,14 +332,14 @@ h2.sbs{margin-top:8px}
 .all{display:grid;gap:8px}
 .row{border-bottom:1px solid var(--line);padding:10px 0;display:grid;grid-template-columns:28px minmax(0,1fr);gap:4px 10px}
 .row .ic{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font:700 13px Inter,sans-serif;margin-top:2px}
-.row.fix .ic{background:var(--gap);color:#fff}.row.ok .ic{background:var(--green);color:#fff}.row.note .ic{background:var(--ink);color:var(--bg)}.row.cant .ic{border:2px dashed var(--soft);color:var(--soft)}
+.row.fix .ic{background:var(--gap);color:var(--ongap)}.row.ok .ic{background:var(--green);color:#07130d}.row.note .ic{background:var(--ink);color:var(--bg)}.row.cant .ic{border:2px dashed var(--soft);color:var(--soft)}
 .row h4{font:600 16px Inter,system-ui,sans-serif;display:inline}
 .row p{margin:2px 0}
 .bots td:nth-child(3){font-weight:600;white-space:nowrap}
 .bots .sub{font-weight:400}
 @media(max-width:700px){.bots thead{display:none}.bots tr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;padding:10px 0;border-bottom:1px solid var(--line)}.bots td{border:0;padding:0}.bots td:nth-child(1){grid-area:1/1}.bots td:nth-child(3){grid-area:1/2;text-align:end}.bots td:nth-child(2),.bots td:nth-child(4){grid-column:1/-1}.bots td:nth-child(4){font-size:14px}}
 .bots .no{color:var(--gap)}
-.bots .yes{color:var(--green)}
+.bots .yes{color:light-dark(#007a47,#00a862)}
 .purpose{font-size:13px;border-radius:20px;padding:2px 8px;background:var(--mist);white-space:nowrap}
 .cantlist,.notneed{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px}
 .cantlist div,.notneed div{border-top:3px dashed var(--soft);padding-top:10px}
@@ -370,7 +370,7 @@ h2.sbs{margin-top:8px}
 .sum ul{list-style:none;margin:0 0 14px;padding:0;display:grid;gap:8px}
 .sum li{display:grid;grid-template-columns:16px minmax(0,1fr);gap:10px;background:rgba(255,255,255,.88);color:#0b0b10;border-radius:10px;padding:10px 12px}
 .sum li i{width:12px;height:12px;border-radius:50%;margin-top:5px;background:#00a862}
-.sum li.fix i{background:#d9480f}
+.sum li.fix i{background:#c2410b}
 .sum li b{display:block;font-size:14px}
 .sum li span{font-size:14px}
 .sum ol{margin:0 0 12px;padding-left:22px}

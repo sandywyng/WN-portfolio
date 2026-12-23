@@ -76,7 +76,7 @@
 .evidence-table-compact td:nth-child(n+5){min-width:120px}
 .evidence-table-compact .rate-low{background:#f7cadb;color:#242623}
 .evidence-table-compact .rate-mid{background:#cfebcc;color:#242623}
-.evidence-table-compact .rate-high{background:#4f8a45;color:#fff}
+.evidence-table-compact .rate-high{background:#47803d;color:#fff}
 /* Case 07: work sample in the panel. Table on wide screens, image link on small screens */
 .project-wide{min-width:0;overflow:clip}
 .project-wide .project-visual{min-width:0}
@@ -97,3 +97,27 @@
 .playground-band p{font-size:var(--copy-size);line-height:var(--copy-leading);color:var(--muted);margin:0}
 .playground-band .text-link{font-size:15px;white-space:nowrap}
 @media(max-width:700px){.playground-band{padding:22px}.playground-band h2{font-size:27px}}
+
+/* UX fixes, December 2026 */
+/* Main action comes right after the intro text. */
+.intro .actions{margin-top:24px}
+.intro .availability{margin:22px 0 0}
+/* Four shortcut cards: two rows of two. */
+@media(min-width:701px){.proof-paths{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* Muted text on lilac needs a darker grey (4.18:1 before, 5.44:1 now). */
+.project-visual.purple .stat span,.project-visual.purple .diagnosis-note{color:#51554c}
+/* LinkedIn fallback shown after "Email me" or "Request my CV". */
+.contact-fallback:empty{display:none}
+.contact-fallback p{margin:0;font-size:15px;line-height:1.6}
+.contact-fallback a{text-underline-offset:3px}
+/* Bigger tap areas without moving anything. */
+.header nav a:not(.nav-contact),footer a{padding-block:10px;margin-block:-10px}
+@media(max-width:700px){
+  #main .intro{padding-top:28px}
+  #main .intro .eyebrow{font-size:12px;letter-spacing:.4px}
+  #main .intro .illustration .eyebrow{font-size:13px}
+  #main .intro .lede{font-size:17px;line-height:1.55;margin-top:18px}
+  #main .intro .actions{margin-top:20px}
+  .brand small,.visual-top,.screenshot-cover-label{font-size:12px}
+  .brand small{letter-spacing:.6px}
+}
