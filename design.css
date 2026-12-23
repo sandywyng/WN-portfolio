@@ -106,10 +106,6 @@
 @media(min-width:701px){.proof-paths{grid-template-columns:repeat(2,minmax(0,1fr))}}
 /* Muted text on lilac needs a darker grey (4.18:1 before, 5.44:1 now). */
 .project-visual.purple .stat span,.project-visual.purple .diagnosis-note{color:#51554c}
-/* LinkedIn fallback shown after "Email me" or "Request my CV". */
-.contact-fallback:empty{display:none}
-.contact-fallback p{margin:0;font-size:15px;line-height:1.6}
-.contact-fallback a{text-underline-offset:3px}
 /* Bigger tap areas without moving anything. */
 .header nav a:not(.nav-contact),footer a{padding-block:10px;margin-block:-10px}
 @media(max-width:700px){
